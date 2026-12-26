@@ -1,0 +1,131 @@
+Bridge.lean: OK
+Bypass.lean: OK
+Closing.lean: OK
+Defs.lean: OK
+Degenerate.lean: OK
+ExactGraph.lean: OK
+FourMathlib.lean: OK
+FourSites.lean: OK
+KernelAudit.lean: OK
+Lift.lean: OK
+Line.lean: OK
+LocalChart.lean: OK
+Main.lean: OK
+Matching.lean: OK
+Net.lean: OK
+Overlap.lean: OK
+PackingBridge.lean: OK
+PentArith.lean: OK
+Ports.lean: OK
+Prefix.lean: OK
+Probe.lean: OK
+Returns.lean: OK
+Schedule.lean: OK
+Small.lean: OK
+Third.lean: OK
+Triangles.lean: OK
+control.sh: OK
+verify.sh: OK
+lean-toolchain: OK
+uncaught exception: unapproved axiom madeUp
+PASS rejected an additional axiom
+Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)
+Mathlib 8f9d9cff6bd728b17a24e163c9402775d9e6a365
+Compiling Defs.lean
+Compiling PentArith.lean
+'EG.pent_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiling Lift.lean
+Compiling Small.lean
+Compiling Matching.lean
+Compiling Third.lean
+Compiling Net.lean
+Compiling Schedule.lean
+Compiling Ports.lean
+Compiling Line.lean
+Compiling Closing.lean
+Compiling Prefix.lean
+Compiling Overlap.lean
+'EG.Q.Net.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Q.Net.no_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiling Triangles.lean
+Compiling Returns.lean
+Compiling Probe.lean
+Compiling Bypass.lean
+Compiling FourSites.lean
+'EG.Q.four_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+EG.Q.Net.extend: replaying 2343 constants; axioms [propext, Quot.sound, Classical.choice]
+PASS fresh kernel: EG.Q.Net.extend
+EG.Q.four_sites: replaying 2436 constants; axioms [propext, Quot.sound, Classical.choice]
+PASS fresh kernel: EG.Q.four_sites
+Compiling Bridge.lean
+Compiling PackingBridge.lean
+Compiling ExactGraph.lean
+'EG.four_ports_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiling LocalChart.lean
+Compiling FourMathlib.lean
+'EG.four_connections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.four_port_subgraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiling Degenerate.lean
+'EG.four_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.quotient_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.quotient_degenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiling Main.lean
+def EG.Q.Net.Extension : {B : Type} → EG.Q.Net B → List B → Prop :=
+fun {B} g base => ∃ x p ts ds, g.Line 2 x p ts ∧ 3 ≤ ds.length ∧ ds.length ≤ 5 ∧ x :: p :: ts = ds ++ base
+EG.Q.Net.extend {B : Type} (g : EG.Q.Net B) {x p : B} {ts : List B} (h : g.Line 2 x p ts) : g.Extension (x :: p :: ts)
+EG.Q.four_sites {B : Type} {f : EG.Site B → EG.Site B} (all : List B) (cover : ∀ (a : B), a ∈ all) (b : B)
+  (inv : ∀ (w : EG.Site B), f (f w) = w) (fresh : EG.Pack.Fresh f) (thin : EG.Pack.Thin f) :
+  ∃ n, EG.HasCycle (EG.Adj f) n ∧ EG.Dyadic n
+@[reducible] def EG.Pack.Fresh : {B : Type} → (EG.Site B → EG.Site B) → Prop :=
+fun {B} f => ∀ (x : EG.Site B), ¬(x.1 = (f x).1 ∧ EG.Near x.2 (f x).2)
+def EG.Pack.Thin : {B : Type} → (EG.Site B → EG.Site B) → Prop :=
+fun {B} f => ∀ (a : B) (i j : EG.Port), f (a, i) = (a, i) → f (a, j) = (a, j) → i = j
+def EG.Host.Escapes : {V B : Type} →
+  {G : SimpleGraph V} → (base : B → V) → ((b : B) → G.Walk (base b) (base b)) → B → V → Prop :=
+fun {V B} {G} base p a v => v ∈ (p a).support ∧ ∃ w, G.Adj v w ∧ ∀ (b : B), w ∉ (p b).support
+def EG.Host.Thin : {V B : Type} → {G : SimpleGraph V} → (base : B → V) → ((b : B) → G.Walk (base b) (base b)) → Prop :=
+fun {V B} {G} base p => ∀ (a : B) (v w : V), EG.Host.Escapes base p a v → EG.Host.Escapes base p a w → v = w
+def EG.Host.Link : {V B : Type} →
+  {G : SimpleGraph V} → (base : B → V) → ((b : B) → G.Walk (base b) (base b)) → B → B → Prop :=
+fun {V B} {G} base p a b => a ≠ b ∧ ∃ v ∈ (p a).support, ∃ w ∈ (p b).support, G.Adj v w
+def EG.Near : EG.Port → EG.Port → Prop :=
+fun i j => (↑i + 1) % 5 = ↑j ∨ (↑j + 1) % 5 = ↑i
+def EG.matchedGraph : {B : Type} →
+  (f : EG.Site B → EG.Site B) → (∀ (x : EG.Site B), f (f x) = x) → SimpleGraph (EG.Site B) :=
+fun {B} f hinv => { Adj := fun x y => x.1 = y.1 ∧ EG.Near x.2 y.2 ∨ x.1 ≠ y.1 ∧ f x = y, symm := ⋯, loopless := ⋯ }
+EG.four_ports_exact {B : Type} [Finite B] [Nonempty B] (f : EG.Site B → EG.Site B)
+  (hinv : ∀ (x : EG.Site B), f (f x) = x) (cross : ∀ (x : EG.Site B), f x ≠ x → x.1 ≠ (f x).1)
+  (four : ∀ (b : B), ∃ i, ∀ (j : EG.Port), j ≠ i → f (b, j) ≠ (b, j)) : ∃ k v c, 2 ≤ k ∧ c.IsCycle ∧ c.length = 2 ^ k
+EG.four_connections {V B : Type} [Finite V] [Nonempty B] (G : SimpleGraph V) [G.LocallyFinite]
+  (hreg : G.IsRegularOfDegree 3) (base : B → V) (p : (b : B) → G.Walk (base b) (base b)) (hc : ∀ (b : B), (p b).IsCycle)
+  (hl : ∀ (b : B), (p b).length = 5) (hdisj : ∀ (a b : B), ∀ v ∈ (p a).support, v ∈ (p b).support → a = b)
+  (hthin : EG.Host.Thin base p) :
+  ∃ k v c, 2 ≤ k ∧ c.IsCycle ∧ c.length = 2 ^ k ∧ ∀ w ∈ c.support, ∃ b, w ∈ (p b).support
+EG.four_port_subgraph {V B : Type} [Finite B] [Nonempty B] (G : SimpleGraph V) (base : B → V)
+  (p : (b : B) → G.Walk (base b) (base b)) (hc : ∀ (b : B), (p b).IsCycle) (hl : ∀ (b : B), (p b).length = 5)
+  (hdisj : ∀ (a b : B), ∀ v ∈ (p a).support, v ∈ (p b).support → a = b) (f : EG.Site B → EG.Site B)
+  (hinv : ∀ (x : EG.Site B), f (f x) = x)
+  (hmatch : ∀ (x : EG.Site B), f x ≠ x → x.1 ≠ (f x).1 ∧ G.Adj ((p x.1).getVert ↑x.2) ((p (f x).1).getVert ↑(f x).2))
+  (hfour : ∀ (a : B), ∃ i, ∀ (j : EG.Port), j ≠ i → f (a, j) ≠ (a, j)) :
+  ∃ k v c, 2 ≤ k ∧ c.IsCycle ∧ c.length = 2 ^ k ∧ ∀ w ∈ c.support, ∃ b, w ∈ (p b).support
+EG.quotient_degenerate {V B : Type} [Finite V] (G : SimpleGraph V) [G.LocallyFinite] (hreg : G.IsRegularOfDegree 3)
+  (base : B → V) (p : (b : B) → G.Walk (base b) (base b)) (hc : ∀ (b : B), (p b).IsCycle)
+  (hl : ∀ (b : B), (p b).length = 5) (hdisj : ∀ (a b : B), ∀ v ∈ (p a).support, v ∈ (p b).support → a = b)
+  (bad : ¬∃ k v c, 2 ≤ k ∧ c.IsCycle ∧ c.length = 2 ^ k ∧ ∀ w ∈ c.support, ∃ b, w ∈ (p b).support) (s : Set B)
+  (hs : s.Nonempty) : ∃ a ∈ s, {b | b ∈ s ∧ EG.Host.Link base p a b}.ncard ≤ 3
+EG.four_core {V B : Type} [Finite V] (G : SimpleGraph V) [G.LocallyFinite] (hreg : G.IsRegularOfDegree 3) (base : B → V)
+  (p : (b : B) → G.Walk (base b) (base b)) (hc : ∀ (b : B), (p b).IsCycle) (hl : ∀ (b : B), (p b).length = 5)
+  (hdisj : ∀ (a b : B), ∀ v ∈ (p a).support, v ∈ (p b).support → a = b) (s : Set B) (hs : s.Nonempty)
+  (dense : ∀ a ∈ s, 4 ≤ {b | b ∈ s ∧ EG.Host.Link base p a b}.ncard) :
+  ∃ k v c, 2 ≤ k ∧ c.IsCycle ∧ c.length = 2 ^ k ∧ ∀ w ∈ c.support, ∃ b ∈ s, w ∈ (p b).support
+EG.four_ports_exact: replaying 4455 constants; axioms [propext, Quot.sound, Classical.choice]
+PASS fresh kernel: EG.four_ports_exact
+EG.four_connections: replaying 5529 constants; axioms [propext, Quot.sound, Classical.choice]
+PASS fresh kernel: EG.four_connections
+EG.four_port_subgraph: replaying 4709 constants; axioms [propext, Quot.sound, Classical.choice]
+PASS fresh kernel: EG.four_port_subgraph
+EG.quotient_degenerate: replaying 8034 constants; axioms [Classical.choice, propext, Quot.sound]
+PASS fresh kernel: EG.quotient_degenerate
+EG.four_core: replaying 8035 constants; axioms [Classical.choice, propext, Quot.sound]
+PASS fresh kernel: EG.four_core
+PASS (full)

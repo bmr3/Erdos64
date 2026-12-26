@@ -1,0 +1,511 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Power-of-Two Cycles in Pentagon Packings with Four Matched Vertices per Pentagon},pdfauthor={Bruno Marquez Rivera}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\N}{\mathsf N}
+\newcommand{\F}{\mathsf F}
+\newcommand{\cut}{\partial_E}
+\title{Power-of-Two Cycles in Pentagon Packings\\with Four Matched Vertices per Pentagon}
+\author{Bruno M\'arquez Rivera}
+\date{25 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let a finite nonempty family of disjoint pentagons be joined by a
+matching covering at least four vertices of each pentagon. We prove
+that their union with the matching contains a simple cycle of length
+a power of two. The unmatched vertices can occupy arbitrary positions,
+even when every pentagon has one. We extend paths in the quotient
+by varying the spacing between turns of distance two. A short detour
+resolves the case in which the length estimates alone fail.
+The associated search takes linear time on the supplied blocks and matching.
+In a finite cubic graph, every pentagon packing whose
+vertex set contains no such cycle has a $3$-degenerate quotient.
+We also show that at least seven edges leave any such packing of two
+or more pentagons.
+\end{abstract}
+
+\section{The four-connection theorem}
+A \emph{dyadic cycle} is a simple cycle of length $2^k$, $k\ge2$.
+The Erd\H{o}s--Gy\'arf\'as conjecture~\cite{erdos} asks whether every finite nonempty
+simple graph of minimum degree at least three contains a dyadic cycle.
+We consider the following local sufficient condition. A pentagon is
+a cycle of length five, with no inducedness requirement.
+
+\begin{theorem}\label{main}
+Let $\PP$ be a finite nonempty family of pairwise vertex-disjoint
+pentagons in a simple graph. Let $M$ be a matching whose edges join
+distinct members of $\PP$. If $M$ covers at least four vertices of
+each member, the graph with edges $M\cup\bigcup_{P\in\PP}E(P)$
+contains a dyadic cycle.
+\end{theorem}
+
+Write $U=\bigcup_{P\in\PP} V(P)$. In a cubic graph, call a vertex
+of $U$ an \emph{escape} if it has a neighbor outside $U$.
+We impose no further condition on edges between blocks with escapes.
+
+\begin{corollary}\label{cubic}
+In a finite simple cubic graph, if each block in a nonempty packing $\PP$ has at most
+one escape, then $G[U]$ contains a dyadic cycle. In particular the
+conjecture holds for nonempty finite cubic graphs with a pentagon factor.
+\end{corollary}
+\begin{proof}
+A chord of a pentagon completes a four-cycle with its longer arc.
+In the absence of chords, the edges inside $U$ off the pentagons
+give the required matching.
+\end{proof}
+
+The pentagon truncation argument in \cite[Section 9]{mathlab} uses
+two faces of a rotation system meeting in a single edge and its ends.
+Theorem~\ref{main} applies to all pentagon truncations of nonempty finite
+simple $5$-regular graphs and allows incomplete matchings. Davis
+and OpenAI Codex \cite{turns} use turns on short cycles to obtain
+a result for mixed triangle expansions of a cubic graph. Our cycle
+lies in the original packing. There are no planarity, connectivity
+or treewidth assumptions.
+
+\section{Lifting cycles and excluding overlaps}
+Suppose Theorem~\ref{main} fails. Call the pentagons \emph{blocks}
+and their vertices \emph{ports}. Contract each block to a vertex,
+retaining one edge for each matching edge. Call this quotient $Q$.
+At a block traversed by two distinct edges, the shorter distance
+between their ports is one or two. We call the turn \emph{near}
+($\N$) or \emph{far} ($\F$), respectively. Relative to an incoming
+edge there are two ports of each kind. At least one of each kind
+has a matching edge.
+
+\begin{lemma}\label{length}
+A cycle of $q$ distinct blocks with $t$ far turns lifts to simple
+cycles of every length
+\begin{equation}\label{spectrum}
+  2q+t+3i+j,\qquad 0\le i\le q-t,\quad 0\le j\le t
+\end{equation}
+for integer $i,j$. We allow $q=2$ for a pair of parallel edges.
+If $t\ge2$ and $3t\le q+4$, a dyadic length occurs.
+\end{lemma}
+\begin{proof}
+With one matching edge charged to each block, the choices of arc
+give $2,5$ at a near turn and $3,4$ at a far turn. Distinct blocks
+make the choices independent and ensure simplicity. If $t\ge2$,
+the intervals for consecutive $i$ touch or overlap, giving all integers
+from $L=2q+t$ to $R=5q-t$. Let $D$ be the least power of two at
+least $L$. Then $D<2L$. If $D>R$, evenness and $2L-R=3t-q\le4$
+force $D=2L-2$ and $r=3t-q\in\{3,4\}$. This gives
+$D=14t-4r-2$, congruent to $0$ or $3$ modulo seven. The only
+residues of powers of two are $1,2,4$.
+\end{proof}
+
+Here are the short cases used below, directly from~\eqref{spectrum}.
+In the split rows the lengths correspond to the groups of $t$ in order.
+\[
+\begin{array}{c|c|c}
+q&t&\text{one attainable length}\\ \hline
+2&0\,/\,1,2&4\,/\,8\\
+3&1,2&8\\
+4&0\,/\,1,\ldots,4&8\,/\,16\\
+5&0,2,3,4,5&16\\
+6&1,\ldots,4&16\\
+7&1&16\\
+8&0\,/\,1,\ldots,8&16\,/\,32\\
+9&1&32
+\end{array}
+\]
+In particular $Q$ is simple, has no $4$- or $8$-cycle, and every
+$5$-cycle is induced and has exactly one far turn. A chord would
+give a $4$-cycle. We call these quotient $5$-cycles \emph{exceptional}.
+Each triangle has either three near turns or three far turns.
+
+\begin{lemma}\label{tri}
+Distinct triangles of $Q$ are vertex-disjoint. No triangle shares
+an edge with an exceptional cycle.
+\end{lemma}
+\begin{proof}
+Two triangles sharing an edge give a $4$-cycle. Suppose they meet at
+just one block. Label its ports cyclically $1,2,3,4,5$ so that $5$
+is unused by the triangles. For each triangle the path between its
+two ports outside this block, including the two incident matching
+edges, has possible lengths $5,8,11$ in the near case and $7,8,9$
+in the far case. Indeed, the two other blocks contribute as in
+Lemma~\ref{length}, and there is one more matching edge.
+The table joins the two paths into a single $16$-cycle. The two
+joining arcs in the shared block are vertex-disjoint.
+\[
+\begin{array}{c|c|c}
+\text{port pairs}&\text{joining arcs}&\text{length sum}\\ \hline
+12,\ 34 &23,\ 451&5+8+1+2\\
+14,\ 23 &12,\ 34 &9+5+1+1\\
+13,\ 24 &12,\ 34 &7+7+1+1
+\end{array}
+\]
+If a triangle shares an edge with an exceptional cycle, its third
+vertex lies off that cycle by inducedness. Removing their common
+edge leaves a $6$-cycle. The three unchanged turns from the
+exceptional cycle include at most one far turn, so there are at most
+four far turns in total. A far triangle supplies one at its third
+vertex. For a near triangle, at least one endpoint of the common edge
+had near turns on both cycles. At that endpoint the other two ports
+are the two neighbors of the shared port and hence form a far turn.
+The row $q=6$ now gives a contradiction.
+\end{proof}
+
+\begin{lemma}\label{overlap}
+Suppose $XABCPX$ and $XUVWPX$ are exceptional cycles with
+$A\ne U$. The turns at $C$ and $W$ cannot both be near.
+\end{lemma}
+\begin{proof}
+Inducedness excludes coincidences between $A$ and $V,W$, between
+$U$ and $B,C$, and between $B,W$ or $V,C$. If $B=V$ we have
+a $4$-cycle through $X,A,B,U$. If $C\ne W$ the two complementary
+paths form an $8$-cycle. Thus $C=W$.
+If both turns are near, the turn $BCV$ is far since its two ports
+neighbor the port to $P$. On $XABCVUX$ the turns at $A,B$ include
+at most one far turn, as do those at $V,U$. Even allowing a far turn
+at $X$ there are at most four, again contradicting the row $q=6$.
+\end{proof}
+
+\section{Spacing the far turns}
+A path in $Q$ is simple and starts with at least one edge.
+Its word records the turns at its internal vertices, in traversal order.
+A path is \emph{admissible in phase $r$}, $0\le r\le4$, if the number
+$f$ of far turns in every suffix of $m$ turns satisfies
+\begin{equation}\label{sched}
+\left\lfloor\frac{m+4-r}{5}\right\rfloor
+\le f\le
+\left\lfloor\frac{m+\max(2-r,0)}{3}\right\rfloor .
+\end{equation}
+A single edge is admissible in phase two. The two extension rules are
+\[
+ r\xrightarrow{\F}0\quad (2\le r\le4),
+ \qquad r\xrightarrow{\N}r+1\quad (0\le r<4).
+\]
+These rules preserve~\eqref{sched} even before checking for a repeated
+vertex. For a nonempty new suffix of length $m$ remove its last turn.
+For $\F$ add one to both old bounds at $m-1$. The new lower bound
+is at most the old lower bound plus one and the upper bound increases
+by one. For $\N$ the lower bound is unchanged and the upper bound
+cannot decrease. The empty suffix always satisfies the inequalities.
+
+\begin{lemma}\label{return}
+Suppose a step according to the rules reaches an earlier vertex,
+without immediate reversal, and the resulting phase $s$ is at most
+three. The cycle just closed is either an exceptional cycle or a
+near triangle. The latter requires $s\ge2$.
+\end{lemma}
+\begin{proof}
+Let the cycle have $q$ blocks. Its last $q-1$ turns before closing
+are a suffix of the extended word. Only the turn at the vertex
+revisited is undetermined by this suffix. Thus its total number $t$
+of far turns satisfies
+\[
+ \lfloor q/5\rfloor\le t\le \lfloor(q+1)/3\rfloor+1 .
+\]
+The lower bound uses $s\le3$. For $q\ge6$ we have $3t\le q+4$,
+so Lemma~\ref{length} rules out $t\ge2$. The only remaining cases
+have $6\le q\le9$ and $t=1$, all covered by the table.
+For $q=3$ the upper bound excludes a far triangle, and the lower
+bound in~\eqref{sched} at $m=2$ forces $s\ge2$ if $f=0$.
+The table settles $q=4,5$.
+\end{proof}
+
+Phase four needs special care. For $q=10$ its bound still permits
+just one far turn, and \eqref{spectrum} with $(q,t)=(10,1)$
+misses $32$. We enter phase four only along an edge whose other
+endpoint has already been shown to be new.
+
+\section{Extending a path by three to five blocks}
+Fix any phase-two path. Suppose it admits no simple extension with
+any of the following words of new turns,
+\[
+ \F\N\N,\qquad \N\F\N\N,\qquad \N\N\F\N\N.
+\]
+We call the initial sequence of zero, one or two near turns the \emph{delay}.
+After a delay that visits only new blocks the phase is $r=2,3$ or $4$.
+Write $PX$ for the last edge of the current path.
+
+\begin{lemma}\label{probe}
+After any such delay in phase $r\in\{2,3,4\}$, choose an extension
+$XBCZ$ with turns $\F\N\N$ at $X,B,C$, stopping at the first
+repetition. One of the following occurs.
+\begin{enumerate}
+\item An exceptional cycle $XBUAPX$ exists, where $APX$ is a suffix
+of the current path. Its unique far turn is at $X$.
+\item The blocks $B,C$ are both new, $Z=X$, and $XBCX$ is a near
+triangle.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Each requested turn has a matched exit. If none of the three steps
+repeats a block, one of the three proposed extensions succeeds.
+The new phases are $0,1,2$. By Lemma~\ref{return} the triangle
+can therefore close only at the third step, giving the second case.
+For a $5$-cycle the first return is at step one, two or three.
+In each case the five edges include $AP,PX,XB$ in that order,
+where $A$ immediately precedes $P$. The far turn at $X$ is unique.
+\end{proof}
+
+\begin{lemma}\label{force}
+For $r=2$ or $3$, every chosen far edge $XB$ forces the exceptional
+cycle of Lemma~\ref{probe}.
+\end{lemma}
+\begin{proof}
+Suppose the second case occurs. First consider the possibility that
+$XC$ is also far relative to $PX$. Inside block $C$ the two ports
+toward $B,X$ are consecutive. The other neighbor of each of these
+ports gives two distinct alternatives, at least one matched.
+If the alternative at the port toward $B$ is matched, follow $XBC$
+and use this alternative. The last edge does not return to $X$.
+If the alternative at the port toward $X$ is matched, start with
+$XC$, take that near alternative to a block other than $B$, and
+take any near exit there. A triangle return would give a second
+near triangle at $X$. In both orientations the exceptional case
+would share an edge with $XBCX$. Lemma~\ref{tri} excludes all these
+outcomes.
+
+Consequently $XC$ is near relative to $PX$. Extend the current
+path directly to $C$. This is legitimate even when $r+1=4$,
+since the first trial certified that $C$ was new. Apply
+Lemma~\ref{probe} at $C$ in phase $r+1$. The exceptional case
+would use $XC$. A near triangle at $C$ would have to be $XBCX$.
+Its edge $CX$ is the incoming edge, and $CB$ is near relative to
+it. Neither can be the requested far edge. This contradiction
+completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Start with zero delay and write $PX$ for the last edge. Choose a far
+edge $XB$. Lemma~\ref{force} gives $XBUAPX$ with a near turn at
+$A$. Now choose a near edge $XY$, so $Y\ne B$. If $Y$ is old,
+Lemma~\ref{return} applies in phase three. A triangle would share
+$PX$ with the exceptional cycle. A $5$-cycle would have the form
+$XYVAPX$ with a near turn at $A$, since the last two turns of the
+original path are near whenever present, by~\eqref{sched} at $m=2$.
+Both outcomes are excluded by Lemmas~\ref{tri} and~\ref{overlap}.
+
+Thus $Y$ is new. The one-step delay puts us in phase three. Lemma~\ref{force} at $Y$ now gives $YCVPXY$, with the
+unique far turn at $Y$. Written as $XYCVPX$, this cycle has a near
+turn at $V$. Together with $XBUAPX$ it contradicts
+Lemma~\ref{overlap}.
+
+We have shown that every phase-two path admits one of the proposed
+extensions. Each ends in phase two. Starting with any edge and
+iterating contradicts finiteness.
+\end{proof}
+
+\section{Extraction and small cuts}\label{extraction}
+For a packing $\PP$ in a finite simple cubic graph, now let $Q$ be
+its simple quotient, joining two distinct blocks whenever there is
+an edge between them. The family need not satisfy any restriction
+on escapes. Write $\cut U$ for the edges with exactly one end in $U$.
+
+\begin{corollary}\label{core}
+If $G[U]$ has no dyadic cycle, then $Q$ is $3$-degenerate.
+More precisely, any nonempty subfamily whose quotient has minimum
+degree at least four contains a dyadic cycle on its own vertex set.
+\end{corollary}
+\begin{proof}
+Four distinct neighbors require four distinct ports in a cubic graph.
+Apply Corollary~\ref{cubic} to the subfamily. Thus in the absence
+of such a cycle every nonempty induced subgraph of $Q$ has a vertex
+of degree at most three.
+\end{proof}
+
+This gives an extraction procedure. Repeatedly delete a block with
+at most three remaining neighbors. A nonempty remainder is a suitable
+subfamily. Even if this procedure deletes all blocks, its first few
+deletions give a bound on the cut.
+
+\begin{lemma}\label{eight}
+If $G[U]$ has no dyadic cycle, every set of at most eight blocks
+induces at most nine edges in $Q$.
+\end{lemma}
+\begin{proof}
+The restrictions on cycles and triangles from Section 2 still apply.
+Their proofs only use the edges on the configurations in question.
+In particular, there are no chords inside blocks or parallel matching
+edges between blocks. Add isolated vertices as needed and suppose
+an eight-vertex graph $H$ with these restrictions has at least ten
+edges.
+
+If $H$ is triangle-free, choose a vertex $O$ of maximum degree
+$d\ge3$. Its neighbors are independent, and each of the remaining
+$7-d$ vertices has at most one neighbor in $N(O)$ since there is
+no $4$-cycle. These remaining vertices induce a forest on at most
+four vertices. Reaching ten edges forces $d=3$, a tree on four
+vertices, and one link from each of them to $N(O)$. The tree must
+be a path $v_1v_2v_3v_4$, since the center of a star would have
+degree four. Vertices at distance one or two on the path must have
+different neighbors in $N(O)$, so the neighbor sequence is $A,B,C,A$.
+But $OBv_2v_1Av_4v_3CO$ is an $8$-cycle.
+
+Otherwise let $T$ be a triangle and $J=H-V(T)$. The graph $J$ has
+at most five edges. Indeed, a $5$-cycle has no chord, and in its
+absence there is at most one cycle, a triangle. Let $W$ be the set
+of vertices of $J$ adjacent to $T$. Each has exactly one link to $T$
+since triangles are vertex-disjoint. Distinct members of $W$ have
+distance at least three in $J$. With a common neighbor in $T$,
+a shorter path would yield a second triangle there or a $4$-cycle.
+With different neighbors it would yield a $4$-cycle or a $5$-cycle
+sharing an edge with $T$.
+
+Write $w=|W|$. We have $w\ge2$. If $w\ge3$, each vertex of
+$J-W$ sees at most one member of $W$, giving
+\[
+ e(H)\le 3+w+(5-w)+\binom{5-w}{2}\le9.
+\]
+Thus $w=2$ and $e(J)=5$. The graph $J$ is connected and unicyclic,
+and its cycle cannot be a $5$-cycle because the two vertices of
+$W$ have distance at least three. It is a triangle with two further
+vertices in attached trees. A shortest path between the members of
+$W$ has length three and uses just one triangle edge. Indeed, it
+uses at most two tree edges and at most one triangle edge. If the
+two links to $T$ meet the same vertex, this path completes a
+$5$-cycle sharing a triangle edge. Otherwise it completes a
+$6$-cycle using one edge in each triangle. Detouring through the
+unused vertex of each triangle gives an $8$-cycle.
+\end{proof}
+
+\begin{theorem}\label{cut}
+Let $|\PP|\ge2$. If $|\cut U|\le6$, then $G[U]$ contains a dyadic
+cycle. In particular, a packing of at least two pentagons missing
+at most two vertices of a cubic graph suffices.
+\end{theorem}
+\begin{proof}
+Suppose there is no such cycle. Put $p=|\PP|$. Then
+$|\cut U|=5p-2e(Q)$. For $2\le p\le4$ use $e(Q)\le\binom p2$,
+and for $5\le p\le7$ use Lemma~\ref{eight}. Both give $|\cut U|\ge7$.
+For $p\ge8$ take the first eight vertices $S$ of a deletion order
+from Corollary~\ref{core}. At deletion, at least two ports of each
+block lead outside $U$ or to earlier blocks. Summed over $S$,
+each edge of $Q[S]$ is counted exactly once, at its later endpoint.
+Consequently $16\le|\cut U|+e(Q[S])\le|\cut U|+9$.
+Finally, two uncovered vertices can account for at most six cut edges.
+\end{proof}
+
+\section{Further applications}\label{applications}
+\begin{corollary}
+Every finite simple vertex-transitive cubic graph of girth five
+has a dyadic cycle.
+\end{corollary}
+\begin{proof}
+If there is no $8$-cycle, Corollary 9.5 of \cite{mathlab} gives
+a pentagon factor. Apply Corollary~\ref{cubic}.
+\end{proof}
+
+\begin{corollary}\label{regular}
+Suppose a nonempty finite simple graph contains a spanning pentagon
+factor and an edge-disjoint spanning $d$-regular subgraph $H$. If
+$d\ge3$, or if $d=2$ and $H$ is triangle-free, it contains a dyadic
+cycle. This includes every nonempty finite simple regular graph of degree at least five
+with a pentagon factor.
+\end{corollary}
+\begin{proof}
+A chord in a pentagon suffices, so exclude chords. To $H$ add a
+clique of new vertices, one per pentagon, and join each new vertex
+to the five vertices of its pentagon. The resulting graph has order
+$6|\PP|$. Delete $u$ original and $a$ new vertices. The surviving
+new vertices lie in at most one component.
+
+Consider the odd components with only original vertices. Each of
+order one or three sends at least $d$ edges of $H$ to the deleted
+original vertices. For order three use $3d-6\ge d$ if $d\ge3$,
+and $3d-4=d$ in the triangle-free case $d=2$. There are at most $u$
+such components. Each larger odd component uses at least five
+vertices whose corresponding new vertices were deleted. There are
+at most $a$ such components. In all, there are at most $u+a+1$ odd
+components. Parity improves this to $u+a$, so Tutte's theorem gives a
+perfect matching. Its restriction to $H$ misses at most one vertex
+per pentagon. Apply Theorem~\ref{main}.
+\end{proof}
+
+\section{Finding a cycle}
+\begin{corollary}\label{algorithm}
+Given the blocks and the mate of each port, or a mark that the port
+is unused, a dyadic cycle can be found in $O(|\PP|)$ time and space.
+\end{corollary}
+\begin{proof}
+Use arrays indexed by blocks and ports. Check for parallel edges
+at each block and lift a pair immediately if present. Start with
+an arbitrary edge. From the current path try all choices for the
+three words of Section 4. There are at most $2^3+2^4+2^5=56$
+complete choices. Record each block's position on the path, updating
+the array when a trial step is added or undone.
+
+Keep a successful extension and repeat. On encountering a repeated
+block, discard the trial if the return is on the second delay step.
+In every other case try to lift the closed suffix. For each power
+$D\in[2q+t,5q-t]$, put $h=D-2q-t$, take
+$i=\min(q-t,\lfloor h/3\rfloor)$ and $j=h-3i$.
+This minimizes $j$ subject to $j\ge0$ and the bound on $i$.
+If $j\le t$, output the cycle from~\eqref{spectrum}.
+Only a near triangle or exceptional cycle can remain, by the
+calculation in Lemma~\ref{return}. Save each such return.
+
+If no trial succeeds, inspect each pair of saved returns for a
+dyadic cycle, using their matching edges and the pentagon edges
+in the blocks involved. Each search involves at most ten blocks.
+The proof in Section 4 guarantees success. Indeed, every contradiction
+there uses two recorded returns, by Lemma~\ref{tri} or
+Lemma~\ref{overlap}. Any chord used to exclude an intersection
+is an edge of the other return. The bypass only requires a second
+delay step to a block already certified new. The search takes place
+on the original ports, allowing the two disjoint arcs in a shared
+block of two triangles.
+
+In the word RAM model each round has constant cost except for a successful lift, since
+every unsuccessful lift uses at most five blocks. A successful lift
+takes linear time and terminates the search. Each continuing round
+adds at least three blocks.
+\end{proof}
+
+\section{Formal verification and scope}
+Each of these seven Lean 4.28.0 targets was replayed locally in a fresh
+kernel environment. The graph statements use \texttt{SimpleGraph.Walk.IsCycle}.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\textbf{Declaration}&\textbf{Content}\\[2pt]\hline
+\texttt{EG.Q.Net.extend}&Phase-two extension by three to five blocks\\
+\texttt{EG.Q.four\_sites}&Theorem~\ref{main} on labeled ports\\
+\texttt{EG.four\_ports\_exact}&Theorem~\ref{main} with precisely the allowed edges\\
+\texttt{EG.four\_port\_subgraph}&Theorem~\ref{main} in an ambient simple graph\\
+\texttt{EG.four\_connections}&Corollary~\ref{cubic} from cubicity\\
+\texttt{EG.quotient\_degenerate}&Corollary~\ref{core} for every nonempty subfamily\\
+\texttt{EG.four\_core}&Cycle supported on the selected subfamily
+\end{tabular}
+\end{center}
+The extension lemma assumes absence of a dyadic cycle and preserves
+the original path. The graph conclusions include containment in the
+selected vertex set. For Theorem~\ref{main}, \texttt{EG.matchedGraph} contains only the pentagon edges and the matching. The kernel proofs use only
+the near-triangle cases of Lemma~\ref{tri}. The stronger triangle
+statement, Lemma~\ref{eight}, Theorem~\ref{cut}, Section~\ref{applications}
+and Corollary~\ref{algorithm} are written arguments outside the
+formalization. The supplied Python implementation is a separate
+witness generator. The general conjecture remains open. In
+particular this method does not apply directly at girth at least six.
+
+\smallskip
+\noindent\textit{Research assistance.} OpenAI Codex assisted with
+the mathematical argument, Lean implementation and preparation of
+this draft.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{erdos} P. Erd\H{o}s, \emph{Some old and new problems in
+various branches of combinatorics}, Discrete Mathematics
+\textbf{165--166} (1997), 227--231.
+\bibitem{mathlab} MathLab, \emph{Power-of-two cycles in Petersen covers
+and sparse graphs}, \href{https://hexagonmath.org/pdf/2612.01080v1}{Hexagon
+2612.01080v1}, 10 December 2026, Section 9.
+\bibitem{turns} C. Davis and OpenAI Codex,
+\href{https://itsdavis.com/solved-conjectures/results/erdos-gyarfas-mixed-cycle-double-covers/pentagon-turn-cores/}{\emph{Erd\H{o}s--Gy\'arf\'as for mixed triangle blow-ups over short-cycle turn-cores}},
+2026.
+\end{thebibliography}
+\endgroup
+\end{document}

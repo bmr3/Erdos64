@@ -1,0 +1,10 @@
+PASS witness and matching controls
+PASS 720 two-block matchings Counter({'parallel': 720})
+PASS 16376 turn words
+PASS double traversal of the central pentagon
+PASS delay5.json {'extend3': 1, 'extend5': 1, 'lift': 3} [65, 69, 68, 33, 34, 30, 26, 27]
+PASS local.json {'extend3': 1, 'local': 1} [5, 6, 7, 8, 12, 13, 18, 17, 16, 15, 19, 49, 45, 46, 47, 48]
+PASS 20000 scrambled packings Counter({'lift': 19999, 'extend3': 15870, 'extend4': 59, 'local': 1})
+PASS 1000 blocks, length 128 {'extend3': 29, 'lift': 30}
+PASS 10000 blocks, length 256 {'extend3': 50, 'lift': 87}
+PASS 100000 blocks, length 512 {'extend3': 139, 'lift': 137}
