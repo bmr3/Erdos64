@@ -1,0 +1,16 @@
+set_option maxRecDepth 30000
+set_option maxHeartbeats 75000000
+set_option exponentiation.threshold 90000
+theorem validated : Certificate col rad kind rt cut early late := by
+  constructor
+  · exact readTest (by decide +kernel)
+  · exact readTest (by decide +kernel)
+  · have h : allTest (fun i => decide (2500^i*rad (i+1) ≤ early i*2481^i)) 4096 = true := by decide +kernel
+    exact fun i hi => of_decide_eq_true (readTest h i hi)
+  · have h : allTest (fun i => decide (20000^i*rad (i+1) ≤ late i*19979^i)) 4096 = true := by decide +kernel
+    exact fun i hi => of_decide_eq_true (readTest h i hi)
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+end Check64
+#print axioms Check64.validated

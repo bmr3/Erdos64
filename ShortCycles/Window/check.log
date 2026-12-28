@@ -1,0 +1,9 @@
+pass 0 remaining 1005 [30, 33, 34, 35, 36]
+verified 126 sweeps 2037 ordinary and 11 orthogonal steps
+Opening ceilings per million 997481 639105 407
+Inductive ceilings per million 981180 408 999389
+Degree 0 ceiling per million 4499137
+Degree 1 ceiling per million 2998848
+Degree 2 ceiling per million 1499173
+Degree 3 ceiling per million -502
+PASS logarithmic window and packing constants

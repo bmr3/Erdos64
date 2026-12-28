@@ -1,0 +1,24 @@
+set_option maxRecDepth 30000
+set_option maxHeartbeats 75000000
+set_option exponentiation.threshold 90000
+
+structure Opening : Prop where
+  earlyBound : ∀ i, i < 4096 → 3125^i*rad (i+1) ≤ winA i*3101^i
+  lateBound : ∀ i, i < 4096 → 2500^i*rad (i+1) ≤ winC i*2497^i
+  first : 80*total (fun i => (i+1)*winA i) 4096 ≤ D
+  second : 125*total (fun i => (i+1)*winC i) 4096 ≤ D
+  loss : 2000000*total winC 4096 ≤ 407*D
+  gain : 4*(2^36)*99232^4096 ≤ 99873^4096
+
+theorem opening : Opening := by
+  constructor
+  · have h : allTest (fun i => decide (3125^i*rad (i+1) ≤ winA i*3101^i)) 4096 = true := by decide +kernel
+    exact fun i hi => of_decide_eq_true (readTest h i hi)
+  · have h : allTest (fun i => decide (2500^i*rad (i+1) ≤ winC i*2497^i)) 4096 = true := by decide +kernel
+    exact fun i hi => of_decide_eq_true (readTest h i hi)
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+end Check64
+#print axioms Check64.opening

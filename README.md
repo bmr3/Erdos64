@@ -1,54 +1,75 @@
-# Erdős #64 · FourPorts
+# Erdős #64 · Power-of-two cycles at girth 31
 
-**Power-of-Two Cycles in Pentagon Packings with Four Matched Vertices per Pentagon**
+**Bruno Márquez Rivera** · Research update, 28 December 2026 · AI-assisted partial result for review
 
-Bruno Márquez Rivera · 25 December 2026
+[Paper](Manuscript/Girth31.pdf) · [LaTeX](Manuscript/Girth31.tex) · [Main proof](ShortCycles/Window/Proof.md) · [Reproduction guide](ShortCycles/README.md) · [Kernel log](ShortCycles/Lean/replay.log) · [Submission summary](ShortCycles/SUBMISSION.md) · [FourPorts](FourPorts-guide.md)
 
-A partial result on the [Erdős–Gyárfás conjecture](https://www.erdosproblems.com/64). The general problem remains open.
+The [Erdős–Gyárfás conjecture](https://www.erdosproblems.com/64) asks whether every finite nonempty simple graph of minimum degree at least three has a simple cycle of length $2^e$ for some integer $e\ge2$. **The unrestricted problem remains open.**
 
-[Paper](FourPorts/Erdos64_FourPorts.pdf) · [LaTeX](FourPorts/Erdos64_FourPorts.tex) · [Lean proof map](FourPorts/README.md) · [Theorem statements](FourPorts/Main.lean) · [Kernel replay log](FourPorts/Erdos64_FourPorts_replay.log)
+## The result to check
 
-## What is proved
+Let $b=1+\lfloor\log_2 n\rfloor$. The [new proof](ShortCycles/Window/Proof.md) gives the following claim.
 
-Let a finite nonempty family of pairwise vertex-disjoint 5-cycles be joined by a matching between distinct cycles. If the matching covers at least four vertices of each cycle, the union of just these edges contains a simple cycle of length $2^k$ for some integer $k\ge 2$. Unmatched ports may occur anywhere. The family need not be spanning, and there are no planarity or treewidth assumptions.
+> Every $n$-vertex graph of minimum degree at least three and girth at least **31** has a power-of-two cycle of length **less than $40960b$**. The same conclusion holds at girth at least 29 if there is no 30-cycle.
 
-* [EG.four_ports_exact](FourPorts/ExactGraph.lean) states this directly for a Mathlib simple graph. Its adjacency relation includes only the five cyclic edges in each block and the chosen matching edges between blocks.
-* [EG.four_connections](FourPorts/FourMathlib.lean) derives the cubic-graph version. At most one vertex of each pentagon may have a neighbor outside the union. This includes all nonempty finite simple cubic graphs with a pentagon factor.
-* [EG.quotient_degenerate and EG.four_core](FourPorts/Degenerate.lean) give a local obstruction. If the union supports no dyadic cycle, each nonempty subfamily has a block joined to at most three other blocks in that subfamily.
+The proof allows some vertices of degree below three. It suffices that $\sum_v\max(0,3-d_v)\le n/3000$. There is no bound on $n$ or the maximum degree. For the packing conclusions below we assume minimum degree at least three.
 
-The proof extends a path with three possible patterns of near and far turns. A detour through a triangle certifies that a second delay visits a fresh block. The proof needs no enumeration of host graphs. The [Python search](FourPorts/four_ports.py) is a separate way to obtain explicit witnesses.
+| Hypothesis | Conclusion at one common length |
+| --- | --- |
+| Girth at least 29 and no 30-cycle | More than $n/(491520000b)$ edge-disjoint cycles at one power of two below $40960b$ |
+| No power-of-two cycle below $40960b$ | More than $n/2430000$ edge-disjoint cycles of one non-power-of-two length in $\{3,\ldots,28,30\}$ |
+| Same exclusion and girth at least 29 | More than $n/180000$ edge-disjoint 30-cycles |
 
-**Scope.** No assertion is made that all graphs of minimum degree three admit such a packing. The six-edge cut criterion, the further applications and the running time analysis have written proofs only. Section 8 of the manuscript lists the seven Lean targets. The checks here are reproducibility evidence. They do not establish publication priority or external peer review.
+In cubic graphs these packings are vertex-disjoint. The constants are explicit and conservative. For small graphs a positive lower bound below one guarantees only one cycle.
 
-## Reproduce from a clean checkout
+## What changes relative to earlier work
 
-On Ubuntu 24.04 x86-64, the following commands install the system prerequisites and run everything. For an immutable review, check out the commit supplied with the submission before running the script.
+The closest comparison is [Sophie Van Outryve and Evin, *Packing power-of-two cycles in graphs of girth at least 53*](https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth), 16 December 2026. Their propagation argument is an essential input. This comparison uses the bounds stated in their Theorems 1–2 and Corollary 3 and the corresponding statements in this repository.
 
-~~~sh
-sudo apt-get update
-sudo apt-get install -y git curl ca-certificates tar gzip zstd build-essential python3 texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern
+| Quantity | Their result | This working proof |
+| --- | ---: | ---: |
+| Sufficient girth without another cycle exclusion | 53 | 31 |
+| Upper bound on the forced dyadic length | $1266205b$ | $40960b$ |
+| Common dyadic length, edge-disjoint count greater than | $n/(5064820000b)$ | $n/(491520000b)$ |
+| Common short length under the corresponding exclusion | At most 52, more than $n/2630000$ | At most 30, more than $n/2430000$ |
+| Degree deficit allowed for existence | $n/1000$ | $n/3000$ |
+| Formal coverage | Main statements in Lean | Selected lemmas and numerical certificates in Lean, graph proof written |
+
+Their result tolerates a larger degree deficit and guarantees an exponent of at least 11. Our estimate allows smaller exponents. The explicit girth and length bounds are the main reasons to compare the two results. No priority claim is made.
+
+The [Prixkuri / Nostos project, §4.5](https://github.com/Prixkuri/Erdos-64/blob/3d7dbb25bd097990361d79d4498d298ed2d31fc8/docs/chapters/girth.en.md) also gives a fixed girth threshold and a linear vertex-disjoint packing with absolute constants. [Ra Fangtang](https://hexagonmath.org/pdf/2612.07229v1) obtains an absolute threshold and an even-length interval in sufficiently large minimal cores. The interval conclusion is a different target. For the wider context see the [Erdős Problem a Day tracker](https://erdosproblemaday.com/problem/64).
+
+## Proof idea
+
+1. A weighted nonbacktracking walk records how much mass returns to a vertex. Signed differences of walks two steps apart constrain many even return lengths. At length 62 the proof fixes a vector maximizing the return before using the missing length 64. This avoids assuming cancellation at two different roots.
+2. An exact table bounds the first 4096 returns. A simultaneous comparison handles circular dependencies in this table. The upstream propagation theorem extends those estimates up to a selected missing power of two.
+3. Weight a simple path starting at $v$ by an extra factor $\sqrt{\max(1,d_v)}$. This controls the mass lost at a finite path cutoff even at high-degree vertices. A positive definite matrix then forces more degree deficit than the hypothesis permits.
+4. Delete maximal edge-disjoint packings separately at each candidate length. The deficit estimate limits how cheaply those lengths can all be destroyed.
+
+## Next conjecture · open
+
+**Can the same logarithmic length bound be retained at girth six?** For every finite nonempty simple graph with minimum degree at least three and girth at least six, conjecture that a simple cycle of length $2^e<40960(1+\lfloor\log_2 n\rfloor)$ exists for some $e\ge2$.
+
+This is a proposed research target. It is outside the submitted claim. A counterexample to this target could still have a longer power-of-two cycle. The [packing and random-walk estimates](ShortCycles/Deficit/Proof.md) give ways to locate short cycles. They leave open how to connect such cycles into a simple route of the required length.
+
+## Reproduce the new work
+
+Use Python 3.10+, Bash, GNU coreutils and Lean 4.28.0 with Std. With `elan` installed, the pinned toolchain can be selected from the Lean directory.
+
+~~~bash
 git clone https://github.com/bmr3/Erdos64.git
 cd Erdos64
-bash reproduce.sh
+bash ShortCycles/reproduce.sh
 ~~~
 
-The default command checks both checksum manifests, builds the proof, tests the rejection of an unapproved axiom, replays all seven targets, runs the Python tests and builds the manuscript twice with pdfLaTeX. Look for `PASS FourPorts --all`. Logs go to `build/lean.log` and `build/python.log`. The rebuilt PDF goes to `build/paper/`. TeX distribution and font versions may affect PDF bytes.
+For an offline replay supply the [pinned upstream source](https://github.com/Neverbornex/erdos64-cycle-lengths/blob/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth/GirthExistence.lean) as the single argument. Its checksum is enforced. The [guide](ShortCycles/README.md) separates the exact checks, kernel replay and steps requiring mathematical review.
 
-### Individual checks
+To rebuild the paper, run `pdflatex Girth31.tex` twice in `Manuscript/` with Latin Modern, AMS, geometry and hyperref installed.
 
-| Command from the repository root | Coverage |
-| --- | --- |
-| `bash reproduce.sh --core` | Standard Lean library only, two kernel targets and negative control |
-| `bash reproduce.sh --lean` | All seven kernel targets and negative control, no Python or TeX required |
-| `bash reproduce.sh --python` | Two explicit examples and the deterministic witness test suite, Python 3.10+ |
-| `bash reproduce.sh --paper` | Typeset the seven-page paper from its source |
+## Earlier work
 
-When Lean is absent on Linux x86-64, the script installs a checksum-pinned elan release into this checkout's ignored `.lake/` directory. Elan uses [lean-toolchain](FourPorts/lean-toolchain) to select Lean 4.28.0. Other platforms need Lean and Lake on PATH, Bash and GNU sha256sum. The initial run requires network access and several GB of free disk. No credentials or paid services are required.
+[FourPorts](FourPorts-guide.md) proves the pentagon matching theorem with four occupied ports per pentagon. It has its own [Lean statements](FourPorts/Main.lean), [paper](FourPorts/Erdos64_FourPorts.pdf) and [original commit](https://github.com/bmr3/Erdos64/tree/68a162f8e303ce69307f6774a2f60221de2ca698). The root command `bash reproduce.sh` still runs FourPorts. That result and its review status are separate from this update.
 
-The full proof uses Mathlib [8f9d9cf](https://github.com/leanprover-community/mathlib4/tree/8f9d9cff6bd728b17a24e163c9402775d9e6a365). The script clones the pinned release and retrieves the official cache for the two import roots and their dependencies. It falls back to a source build of missing dependencies. A prepared checkout can be supplied as `MATHLIB_DIR=/absolute/path/to/mathlib bash reproduce.sh --lean`. All FourPorts modules are compiled from source into a new temporary directory on every run. No project build products are distributed.
+## Attribution and status
 
-The expected refusal of `madeUp` tests the audit in a separate temporary module. Its exception is followed by `PASS rejected an additional axiom`. Each real target must pass in an empty Lean kernel environment accepting only `propext`, `Classical.choice` and `Quot.sound`. See [the audit source](FourPorts/KernelAudit.lean).
-
-## Attribution
-
-OpenAI Codex assisted with the argument, implementation, testing and manuscript. Section 1 discusses MathLab's pentagon truncations and the mixed triangle expansions studied by Cinna Davis and OpenAI Codex. This repository focuses on the pentagon packing itself.
+Bruno Márquez Rivera directed the investigation. OpenAI assistants generated mathematical arguments, code, checks and exposition. Codex (GPT-6) prepared this revision, extended the argument to a logarithmic cutoff and ran the checks. This repository credits the imported work separately. The new results await independent review. No external verdict or human peer review is claimed here.

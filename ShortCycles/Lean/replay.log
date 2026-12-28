@@ -1,0 +1,49 @@
+Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)
+Checks.lean: OK
+CrowdChecks.lean: OK
+CrowdData.lean: OK
+Data.lean: OK
+KernelAudit.lean: OK
+Shift.lean: OK
+Targets.lean: OK
+WindowData.lean: OK
+lean-toolchain: OK
+reproduce.sh: OK
+GirthExistence.lean: OK
+Base.lean: OK
+Negative control passed
+Compiling Base
+Compiling Checks
+Compiling Data
+'Check64.validated' depends on axioms: [propext, Quot.sound]
+Compiling WindowData
+'Check64.opening' depends on axioms: [propext, Quot.sound]
+Compiling CrowdChecks
+Compiling CrowdData
+'Crowd64.validated' depends on axioms: [propext, Quot.sound]
+Compiling Shift
+'Shift64.moments' depends on axioms: [propext, Quot.sound]
+'Walk64.firstJump' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiling Targets
+Shift64.localStep: 1370 declarations, axioms [Quot.sound, propext]
+Shift64.telescope: 1504 declarations, axioms [Quot.sound, propext]
+Shift64.moments: 1523 declarations, axioms [Quot.sound, propext]
+Walk64.jump: 3304 declarations, axioms [propext, Quot.sound, Classical.choice]
+Walk64.firstJump: 3306 declarations, axioms [propext, Quot.sound, Classical.choice]
+Walk64.terminalColumns: 3293 declarations, axioms [propext, Quot.sound, Classical.choice]
+Check64.opening: 422 declarations, axioms [Quot.sound, propext]
+Check64.validated: 441 declarations, axioms [Quot.sound, propext]
+Crowd64.validated: 438 declarations, axioms [Quot.sound, propext]
+StageZero.Survival.no_small_cycles: 2202 declarations, axioms [propext, Quot.sound, Classical.choice]
+Replaying 3609 declarations from scratch at trust level 0
+PASS fresh kernel: Shift64.localStep
+PASS fresh kernel: Shift64.telescope
+PASS fresh kernel: Shift64.moments
+PASS fresh kernel: Walk64.jump
+PASS fresh kernel: Walk64.firstJump
+PASS fresh kernel: Walk64.terminalColumns
+PASS fresh kernel: Check64.opening
+PASS fresh kernel: Check64.validated
+PASS fresh kernel: Crowd64.validated
+PASS fresh kernel: StageZero.Survival.no_small_cycles
+PASS kernel checks of lemmas and numerical certificate only

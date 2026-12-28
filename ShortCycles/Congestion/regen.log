@@ -1,0 +1,6 @@
+PASS identical certificate
+pass 0 remaining 1005 [30, 33, 34, 35, 36]
+verified 151 sweeps 2038 ordinary and 10 overlap steps
+upper bounds in millionths 973461 636826 416
+tail ceilings in millionths 967605 419 999581 999999
+PASS finite inequalities and tail constants

@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Power-of-two cycles at girth 31},pdfauthor={Bruno Marquez Rivera}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\repo}{\url{https://github.com/bmr3/Erdos64}}
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\title{A Logarithmic Bound for Power-of-Two Cycles\\at Girth 31}
+\author{Bruno M\'arquez Rivera}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a computer-assisted argument for the Erd\H{o}s--Gy\'arf\'as conjecture at girth at least 31. For minimum degree three the forced cycle has length less than $40\,960(1+\lfloor\log_2 n\rfloor)$. We also allow girth 29 if 30-cycles are absent. The proof combines signed moments for nonbacktracking walks, a finite table of inequalities, the propagation argument of Van Outryve and Evin, and a degree-weighted truncation of simple paths. A bound on the total degree deficit yields edge-disjoint packings at one common length. Lean checks selected inputs. The graph proof is written and is prepared for independent review.
+\end{abstract}
+
+\section*{Statements}
+All graphs are finite, nonempty, simple and undirected. Write $n=|V|$, $b=1+\lfloor\log_2 n\rfloor$, and let $q$ be the smallest power of two at least $20\,480b$. Thus $q<40\,960b$. A dyadic cycle is a simple cycle of length $2^e$ with $e\ge2$. Define the degree deficit by
+
+\[
+D(H)=\sum_{u\in V(H)}(3-d_u)_+,\qquad d_u=\deg_H(u).
+\]
+
+\begin{theorem}
+If $H$ has girth at least 29, has no 30-cycle and satisfies $D(H)\le n/3000$, then it has a dyadic cycle of length at most $q$. In particular this applies at girth at least 31. A forest is taken to have infinite girth.
+\end{theorem}
+
+\begin{corollary}
+If the minimum degree is at least three, the girth is at least 29 and there is no 30-cycle, some single dyadic length at most $q$ occurs on more than $n/(12000q)$ edge-disjoint cycles. In particular the count exceeds $n/(491\,520\,000b)$.
+\end{corollary}
+
+\begin{corollary}
+Let $G$ have minimum degree at least three. If there is no dyadic cycle of length at most $q$, then some single non-dyadic length in $\{3,\ldots,28,30\}$ occurs on more than $n/2\,430\,000$ edge-disjoint cycles. At girth at least 29, more than $n/180\,000$ edge-disjoint 30-cycles are necessary. In cubic graphs the cycles in each packing are also vertex-disjoint.
+\end{corollary}
+
+The unrestricted problem remains open. The closest comparison is the girth-53 preprint of Van Outryve and Evin~\cite{vo}. Their upper length bound is $1\,266\,205b$, with a lower exponent of 11 and a larger admissible deficit $n/1000$. Our argument allows smaller powers. It uses their propagation theorem, a different initial estimate from signed walk moments, and a finite simple-path argument with a degree-dependent starting weight. For other high-girth results see~\cite{nostos,fang}.
+
+\section{Deriving the packing statements}
+
+Deleting $s$ edges while keeping all vertices increases the deficit by at most $2s$. For Corollary 2 choose a maximal edge-disjoint packing separately at each dyadic length at most $q$. Delete the union of all edges used. Maximality at each length kills every such cycle. These packings can overlap across lengths. If $p$ is the largest of their sizes, fewer than $2qp$ edges suffice when $p>0$, by the geometric sum of the lengths. Theorem 1 forces deletion of more than $n/6000$ edges, proving the bound and ruling out $p=0$.
+
+For Corollary 3 do the same with the non-dyadic lengths from 3 to 30 \emph{except 29}. The remaining graph has girth at least 29, no 30-cycle and still no dyadic cycle of length at most $q$. The sum of the selected lengths is $465-3-4-8-16-29=405$, so $405p>n/6000$. At girth at least 29 only 30 can contribute. Finally two edge-disjoint cycles through a common vertex require at least four incident edges.
+
+\section{Initial estimates for Theorem 1}
+
+Suppose $H$ satisfies the hypotheses but has no dyadic cycle of length at most $q$. For $n\le63$ the deficit must vanish, so a breadth-first tree to depth five has at least $1+3(2^5-1)=94$ vertices, since the girth forbids collisions. Hence $b\ge7$. Put $K=65536$. Then $q>2K$.
+
+Use weights $w_u=1/\max(2,d_u-1)$. At each root $v$, the simple return matrix at length $k$ is indexed by neighbors $a,c$ of $v$. Its entry is the sum over traversals of simple cycles starting $v,a$ and ending $c,v$ of the product of $w$ over the internal vertices. Let $S_k$ be the largest Euclidean operator norm of such a matrix over the roots, with empty matrices and lengths below three contributing zero. For a positive rational $x$ write
+
+\[
+B(T,x)=80\sum_{j<T}(j+1)S_{j+1}x^{-j},\qquad
+L(T,x)=2\sum_{j<T}S_{j+1}x^{-j}
+\]
+
+with indices starting at zero. Set
+
+\[
+a=0.99232,\qquad a'=0.99873,\qquad c=0.99880,\qquad
+\rho=0.999424,\qquad z=1/\rho,\qquad \epsilon=0.000204.
+\]
+
+All terminating decimals denote rationals. The bounds we use are
+
+\[
+ B(4096,a)\le1,\quad B(4096,c)\le0.64,\quad L(4096,c)\le0.000407.
+ \tag{1}
+\]
+
+Appendix A derives the finite majorants for the normalized returns. Their numerical verification uses \texttt{Check64.validated}. The separate comparison \texttt{Check64.opening} uses the same entries for (1) and the initial gain below. The three ceilings in millionths are $997481$, $639105$ and $407$. Neither the separate overlap certificate nor the untruncated survival theorem is required.
+
+\section{Propagation and the terminal path estimate}
+
+We record the exact form of the imported implication. Suppose $T=2r>0$, $Q=2N>2T$ is an absent length, $0.981\le\alpha\le\beta\le1$, $\beta\ge0.986$, and $m$ is a positive integer. Take both rates rational. Assume a rational upper table witnessing $B(T,\alpha)\le1$, with
+
+\[
+ 16Q^2\le m,\qquad 4m\alpha^T\le\beta^T.
+\]
+
+Then for $T\le j<Q$ we have $S_{j+1}\le\beta^j/m$. In addition, for each $u$ form the vector $P_u$ indexed by starting oriented edges. Its component sums the products of internal weights of all \emph{simple paths of length $N+1$} starting with that edge and ending at $u$. Then
+
+\[
+ \|P_u\|_2 \le 2(\alpha/\beta)^r\beta^N\sqrt{d_u}
+ \le \beta^N\sqrt{d_u/m}. \tag{2}
+\]
+
+For the first assertion see \texttt{Walk64.jump}. For (2), \texttt{Walk64.terminalColumns} retains the column estimate from the same \texttt{Low.propagate} invocation. In the pinned source~\cite{vo}, \texttt{Path.run} sums over last edges $(v,u)$ against a test vector on neighbors of $u$, with the starting edge held fixed. Use the all-ones test vector. Its squared norm is $d_u$. The matrix \texttt{Path.legal} includes all simple paths because it excludes only short repetitions. Its internal weights have a common scale raised to power $N$, cancelled in \texttt{ColumnBound}. Entrywise domination by the legal paths gives the first inequality. The gain condition gives the second. Neither propagation assertion requires minimum degree three.
+
+\section{The sequence of missing lengths}
+
+First use Section 3 with $T=4096$, $Q=K$, $\alpha=a$, $\beta=a'$ and $M=2^{36}=16K^2$ in place of $m$. The gain $4Ma^{4096}\le(a')^{4096}$ is included in \texttt{Check64.opening}. Thus $S_{j+1}\le(a')^j/M$ for $4096\le j<K$.
+
+Put $T_h=K16^h$ and choose the unique $i\ge0$ with $2T_i<q\le32T_i$. The half-open intervals partition $(2K,\infty)$. Define
+
+\[
+ \alpha_0=c,\quad \alpha_{h+1}=\alpha_h+\frac{35.7+7h}{T_h},
+ \qquad m_h=2^{49+10h}.
+\]
+
+For $0\le h<i$ take the step from $T_h$ to the absent length $T_{h+1}$ with rates $\alpha_h,\alpha_{h+1}$ and parameter $m_h$. For the \emph{last} step take $T=T_i$, $Q=q=2N$ and
+
+\[
+ \alpha=\alpha_i,\qquad \beta=\alpha_i+\frac{36.4+7i}{T_i},\qquad m=2m_i .
+\]
+
+All used lengths are powers of two at most $q$. At intermediate steps $16T_{h+1}^2\le m_h$. At the last step $16q^2\le 16(32T_i)^2\le 2m_i$. The limit of the ordinary rates is
+
+\[
+ \alpha_\infty=c+\frac{35.7\cdot16/15+7\cdot16/225}{K}<0.999389 .
+\]
+
+The final increase exceeds the ordinary increase by $0.7/T_i$, which is smaller than the next ordinary increment, so $\beta<\alpha_\infty$. The gain inequalities follow from $\log(y/x)\ge y-x$ for $0<x\le y\le1$ and $\log 2<0.7$, using natural logarithms. The factors $4m_h$ and $8m_i$ have binary logarithms $51+10h$ and $52+10i$, respectively.
+
+It remains to verify the short budgets. Write $u=a'/c$. Earlier blocks only get cheaper as rates increase. The first extension contributes at most $80/[M(1-u)^2]$ to $B$ by the geometric series. An ordinary completed block $h$ contributes at most $40T_{h+1}(T_{h+1}+1)/m_h$. Therefore at every start $T_j$ up to and including $T_i$ we have
+
+\[
+ B(T_j,\alpha_j)\le0.64+\frac{80}{M(1-u)^2}
+ +\frac{40}{2^9}\left(1+\frac1{16K}\right)\frac43 <1 .
+\]
+
+This proves by induction that all uses of Section 3 are valid. The final block requires no further short budget. For $L$, each ordinary block costs at most $2T_{h+1}/m_h$, and $q/(2m_i)\le T_{i+1}/m_i$ covers the final block. Since $\rho$ exceeds all the rates on these new blocks and also exceeds $c$,
+
+\[
+ L(q,\rho)\le0.000407+\frac{2}{M(1-u)}
+       +\frac{2\cdot16K}{2^{49}}\frac{64}{63}<2\epsilon .
+ \tag{3}
+\]
+
+The series ratios in these two estimates are $16^2/2^{10}=1/4$ and $16/2^{10}=1/64$. The larger estimates including all future ordinary blocks are numerical bounds, with no assumption about cycles beyond $q$.
+
+\section{Truncated simple paths}
+
+Give the length-zero path at $v$ mass $s_v=\sqrt{\max(1,d_v)}$. Put $t_v=zw_v$. The weight of a simple path $(v_0,\ldots,v_j)$ is $s_{v_0}\prod_{h<j} t_{v_h}$. Only paths of length at most $N=q/2$ are retained. The source weights prevent a loss at vertices of large degree.
+
+Let $h_{vu}$ be the total retained weight of paths with last edge $vu$ and $a_u=s_u+\sum_{v\sim u}h_{vu}$. Extending to $u$ after $v$ and excluding immediate reversal gives
+
+\[
+ h_{vu}=t_v(a_v-h_{uv})-b_{vu}-e_{vu}.
+\]
+
+Here $b_{vu}$ counts invalid extensions repeating $u$, and $e_{vu}$ counts simple extensions of length $N+1$. Each is measured with the extended weight. Write $p_d=\max(d-1,0)$. Then
+
+\[
+ \sum_{v\sim u} b_{vu}\le t_u\epsilon\big[d_us_u+p_{d_u}(a_u-s_u)\big] .
+ \tag{4}
+\]
+
+Indeed, the suffix following the previous occurrence of $u$ closes a simple cycle of length $k\le N+1\le q$. Its multiplier is $t_u z^{k-1}$ times the internal cycle weight. For a zero-length prefix, sum on both sides of the return matrix using the all-ones vector of squared norm $d_u$. For any other prefix both cycle neighbors of $u$ avoid the preceding prefix vertex because the path was simple until the last step. Use the indicator omitting that neighbor, of squared norm $d_u-1$. Allowing all other traversals increases the bound. Now apply (3).
+
+The error at the truncation is also small. In (2) a path starting at $v$ still needs the factor $z^{N+1}s_v w_v$. The squared norm of the vector with coefficients $s_v w_v$ on the starting arcs is $\sum_v d_v^2 w_v^2\le9n/4$. Hence
+
+\[
+ \sum_{v\sim u} e_{vu}
+ \le \frac{3z}{2\sqrt{m}}\sqrt n\,s_u(\beta/\rho)^N
+ <0.01s_u .
+ \tag{5}
+\]
+
+In fact $N\ge10240b$, $\log(\rho/\beta)>0.000035$ and $\log\sqrt n<0.35b$. Since $0.000035\cdot10240>0.35$, the factor $\sqrt n(\beta/\rho)^N$ is below one, and $\sqrt m\ge2^{25}$.
+
+\section{A positive definite matrix and the contradiction}
+
+Set $c_{vu}=b_{vu}+e_{vu}$ and $A=1.335$. We have $(1-t_ut_v)^{-1}\le(1-z^2/4)^{-1}<A$. Eliminating the reverse orientation yields
+
+\[
+ h_{vu}=\frac{t_va_v-t_vt_u a_u-c_{vu}+t_v c_{uv}}{1-t_ut_v}.
+\]
+
+Set $x_u=t_u a_u>0$ and form the symmetric matrix $J$ with off-diagonal entries $-1/(1-t_ut_v)$ on edges and zero on nonedges, and diagonal entries
+
+\[
+ J_{uu}=\frac{1+A t_u\epsilon p_{d_u}}{t_u}+
+       \sum_{v\sim u}\frac{t_v}{1-t_ut_v}.
+\]
+
+Substitute into the identity for $a_u$, discard the nonnegative terms containing $t_v c_{uv}$ and apply (4) and (5). This gives
+
+\[
+ (Jx)_u\ge s_u\big[1-A(t_u\epsilon d_u+0.01)\big]>0
+\]
+
+since $d_u t_u\le3z/2$. Thus $J$ is positive definite by the identity
+
+\[
+ f^\top J f=\sum_u (Jx)_u f_u^2/x_u
+ +\sum_{uv\in E(H)}(-J_{uv})x_ux_v(f_u/x_u-f_v/x_v)^2 .
+\]
+
+Take $y_u=1+t_u$. The contribution of each neighbor to $(Jy)_u$ is $-1$, since $t_v(1+t_u)-(1+t_v)=-(1-t_ut_v)$. Consequently
+
+\[
+ 0<y^\top Jy=\sum_u g(d_u),\qquad
+ g(d)=(1+t)\big[1/t+1-d+A\epsilon p_d(1+t)\big],
+ \quad t=z/\max(2,d-1).
+\]
+
+We claim $g(d)\le1.5(3-d)_+-0.0005$. For degrees $0,1,2,3$ the ceilings of $10^6 g(d)$ are respectively $4499137,2998848,1499173,-502$. For $d\ge4$ we have $1+t<1.334$ and
+
+\[
+ g(d)=(1+t)(d-1)\big[-0.000576+A\epsilon(1+t)\big]
+ \le-0.00021(d-1).
+\]
+
+It follows that $0<1.5D(H)-0.0005n$, contradicting the hypothesis of Theorem 1.
+
+
+\section{Verification and attribution}
+For the exact checks, run \texttt{bash ShortCycles/reproduce.sh} at the repository root with Lean 4.28.0, Python 3.10 or later and the utilities listed in the guide. The accompanying repository~\cite{code} supplies the tables, exact checks and a fresh kernel replay. The relevant targets are \texttt{Check64.validated}, \texttt{Check64.opening}, \texttt{Walk64.jump} and \texttt{Walk64.terminalColumns}. The \texttt{Shift64} lemmas establish the scalar recurrence under explicit premises. The graph interpretation, simultaneous comparison, final truncation and packing deductions require mathematical review. No end-to-end Lean verification is claimed.
+
+The author directed this AI-assisted investigation. OpenAI assistants generated the mathematical arguments, code and exposition. Codex (GPT-6) prepared the logarithmic extension and ran the verification scripts. We credit the propagation framework and Lean development to the project in~\cite{vo}.
+
+\appendix
+\section{Short-return estimates and simultaneous comparison}
+We work under the assumptions of Section 2. Here the indices and auxiliary scalars are local to the appendix. In particular $q$ can stand for a summation index and $J$ denotes edge reversal. Isolated vertices are omitted when taking maxima over unit vectors. If there are no edges the deficit hypothesis is impossible.
+
+\subsection{Weighted walks}
+
+Work on the Euclidean space indexed by oriented edges. Use column vectors. Let $J$ reverse edges. On the edges entering vertex $u$ let $B$ have zero diagonal and all off-diagonal entries $w_u$, with no entries between different blocks. Thus $P=JB$ advances a walk one step without immediate reversal. Both $J$ and $B$ are symmetric, $J^2=I$, and $P^\top J=JP$. For degree at least three the block has eigenvalues $1$ and $-w_u$. At degree two these are $1/2$ and $-1/2$, and at degree one the block is zero. Consequently $\|P\|\le1$ and $2B^2\preceq I+B$ in the positive semidefinite order.
+
+For any vector $x$, define
+\[
+ X_i=P^i x,\quad f_k(x)=\langle x,JP^{k-1}x\rangle
+       =\langle X_p,JX_q\rangle\quad(p+q=k-1),\quad F_i(x)=f_{2i}(x).
+\]
+For the column and return bounds take $x$ to be a nonnegative unit vector supported on the edges \emph{leaving one vertex} $v$. Maximize over all such vectors and roots to define $C_i=\max\|X_i\|$ and $R_k=\max f_k(x)$. The compression of $JP^{k-1}$ to this block is the return matrix at $v$. An entry sums walks with the specified first edge and reversed last edge, each weighted by the product of $w_u$ over the internal visits. The matrix is symmetric and entrywise nonnegative. Its operator norm is the maximum of the quadratic form on nonnegative unit vectors, by taking absolute values. The same description with only simple cycles defines $S_k$, with $S_1=S_2=0$. In particular $S_k\le R_k$ and
+\[
+ R_k\le C_p C_q,\qquad
+ 2\|X_i\|^2\le \|X_{i-1}\|^2+F_i(x). \tag{A.1}
+\]
+The second inequality is valid also for arbitrary signed $x$ since $F_i(x)=\langle X_{i-1},B X_{i-1}\rangle$.
+
+A closed nonbacktracking walk may retrace the first edge in its last step. Remove such terminal pairs as long as possible. A nonempty closed nonbacktracking walk cannot shrink to nothing, since that would require an immediate reversal. In a cyclically nonbacktracking closed walk with a repeated vertex, cutting at a repetition gives two closed walks without internal immediate reversals, each of length at least the girth. Therefore every even return of length at most 32 vanishes, and all returns shorter than 17 vanish. In particular $C_i^2\le2^{-i}$ for $0\le i\le16$.
+
+All returns of length below 29 vanish. The normalized table permits positive upper bounds at some of these entries.
+
+There is at most one nonbacktracking path of length 16 between any fixed pair of vertices. Such paths are simple by girth. The symmetric difference of two distinct paths would be a nonempty even-degree graph with an even number of edges at most 32. Its edge decomposition into simple cycles could contain only one cycle by girth, an impossibility. The sum of conditional extension weights is at most one, since every turn block has row sums at most one. Now expose any first $k-16\ge1$ steps after fixing the first edge. Each prefix admits at most one continuation back to the root and its conditional weight is at most $2^{-16}$. This proves $R_k\le2^{-16}$ for all $k\ge17$.
+
+There is a useful refinement of (A.1). The vectors $X_{16},X_{14},\ldots,X_0$ have pairwise disjoint supports. Otherwise, dropping the common last oriented edge gives two paths from $v$ of distinct even lengths at most 16 ending at the same vertex. The same symmetric-difference argument applies, including length zero. For $1\le l\le8$, $l<i$, $q=2i-17\ge0$, iterate (A.1) and use a common $X_q$ in the inner products. This gives
+\[
+ \|X_i\|^2\le 2^{-l-1}C_{i-l-1}^2
+       +\tfrac12\sqrt{l+1}\,2^{-8} C_q . \tag{A.2}
+\]
+Indeed the remaining sum is $\tfrac12\langle \sum_{h=0}^l 2^{-h}X_{16-2h},JX_q\rangle$. Each summand inside the first argument has norm at most $2^{-8}$.
+
+\subsection{A signed difference and interpolation}
+
+For arbitrary $x$, set $Y_i=X_i-X_{i-2}/2$ for $i\ge2$ and
+\[
+ H_i=F_i-F_{i-1}/2,\qquad D_i=4\|Y_i\|^2-2H_i.
+\]
+Apply (A.1) to the sequence starting at $Y_2$. The bilinear term is $F_{i+1}-F_i+F_{i-1}/4$, giving $2D_{i+1}\le D_i$. In particular
+\[
+ \|Y_i\|^2\le 2^{-i}D_2+H_i/2,\qquad
+ F_y\ge 2^{b-y}F_b-(y-b)2^{1-y}D_2
+ \quad (y\ge b\ge2). \tag{A.3}
+\]
+The latter follows by summing $2^iF_i-2^{i-1}F_{i-1}\ge-2D_2$. The integer version after clearing denominators follows from the Lean target \texttt{Shift64.moments}.
+
+Take any nonnegative unit vector $x$ supported on the edges leaving a single vertex, as in Appendix A.1. For $m\ge17$, $1\le j\le m-2$, put $y=m-j$. Apply (A.3) to the \emph{signed} vector $u=X_{2j}-t x$, $t>0$. Then
+\[
+ F_y(u)=F_{m+j}(x)-2t F_m(x)+t^2 F_{m-j}(x).
+\]
+
+If $j\le6$, take $b=15-2j$. The even returns through 30 vanish, so $F_b(u)=F_1(u)=F_2(u)=0$. The even-index vectors involved in $Y_2(u)$ have indices at most 14 and distinct indices give disjoint supports. The only repeated index occurs when $j=1$. In that case the two coefficients at $X_2$ are $-1/2$ and $-t$. Thus
+\[
+ \|Y_2(u)\|^2
+ \le \tfrac12(2^{-2j}+t^2)+\mathbf 1_{j=1}\,t/4 .
+\]
+As $D_2(u)=4\|Y_2(u)\|^2$, put $e=2^{2-y}(m+j-15)$. Inserting the estimate in (A.3), rearranging and minimizing over $t>0$ gives
+\[
+ R_{2m}\le \sqrt{(R_{2y}+e)(R_{2(m+j)}+2^{-2j}e)}
+       +\mathbf 1_{j=1}\,e/4 . \tag{A.4}
+\]
+
+For $j>6$ use $\|Y_2(u)\|\le 3\|u\|/2$ and $|F_i(u)|\le\|u\|^2$. Hence $D_2(u)\le12\|u\|^2$. With $b=2$ equation (A.3) gives $F_y(u)\ge -6y\,2^{2-y}\|u\|^2$. Since $x$ and $X_{2j}$ are nonnegative, $\|u\|^2\le C_{2j}^2+t^2$. Putting $e=6y\,2^{2-y}$ gives
+\[
+ R_{2m}\le \sqrt{(R_{2y}+e)(R_{2(m+j)}+C_{2j}^2 e)} . \tag{A.5}
+\]
+In both estimates the minimization is $\inf_{t>0}(A t+B/t)/2=\sqrt{AB}$. The estimates on nonnegative return vectors are used only after expanding the signed moment.
+
+\subsection{Repetitions and a bound at length 62}
+
+When $k\ge64$ is one of the missing lengths, put
+\[
+ U_k=\sum_{q=17}^{k-17} q R_q R_{k-q}.
+\]
+Then
+\[
+ R_k\le R_{k-2}/2+U_k. \tag{A.6}
+\]
+Here are the details, since the factor $q$ matters. First set aside the walks that return along their initial edge, which contribute a diagonal matrix. For first edge $vu$ the return matrix at $u$ is tested on a vector with $\deg u-1$ entries $w_u$. Its squared norm is at most $1/2$, giving the first term of (A.6). The remaining walks are cyclically nonbacktracking. A walk that visits the root internally can be split there into returns of lengths $p,q$ with $p+q=k$. At root $v$ the resulting matrix is bounded entrywise, for this choice of cut time, by the product of the two return matrices with the turn matrix $B_v$ between them. This costs at most $R_pR_q$ in operator norm. The incident edges are indexed by their other endpoints.
+
+For a remaining walk $v_0,\ldots,v_k$ the root occurs only at the ends. The walk is not simple. Choose a repeated vertex with the largest proper gap $p$, say $v_s=v_{s+p}$ with $0<s<s+p<k$. Deleting that segment leaves a nonbacktracking closed walk of length $q=k-p$. Indeed, if $v_{s-1}=v_{s+p+1}$, we would have a larger proper gap or the original walk would return along its first edge. Both $p,q$ are at least 17. There are $q-1$ internal insertion sites in the remaining walk. At one such site $u$ the old turn from incident edge $a$ to $b$, $a\ne b$, had weight $w_u$. Reinsertion, allowing every possible return of length $p$, replaces this by
+\[
+ (B_u A_{u,p} B_u)_{ab}\le R_p w_u
+\]
+where $A_{u,p}$ is the return matrix at $u$. Indeed the row and column of $B_u$ have Euclidean norms at most $\sqrt{w_u}$. This costs at most $(q-1)R_pR_q$. The split at the root adds one more copy. Overcounting tied cuts and other extra walks is harmless by nonnegativity, proving (A.6).
+
+For the next step choose a root and a single nonnegative unit vector $x$ \emph{attaining $R_{62}$}. Then
+\[
+ H_{32}(x)=f_{64}(x)-\tfrac12 f_{62}(x)\le U_{64}.
+\]
+This is where maximization is essential. A retraced edge can lead to a return at a different root, so the estimate need not hold for each individual test vector. By the short-return estimates, $D_2(x)\le2$ by orthogonality. By (A.3) we have $\|Y_{32}\|\le v=\sqrt{2^{-31}+U_{64}/2}$. For $j=62,60,\ldots,46$,
+\[
+ f_j(x)-\tfrac12 f_{j-2}(x)=\langle Y_{32},JX_{j-33}\rangle .
+\]
+Telescoping at this same vector gives
+\[
+ R_{62}\le 2^{-9}R_{44}+v\sum_{h=0}^8 2^{-h} C_{29-2h}. \tag{A.7}
+\]
+
+\subsection{Why the numerical inequalities suffice}
+
+Let $D=2^{192}$ and let $c_i=\mathrm{col}(i)/D$, $r_k=\mathrm{rad}(k)/D$ be the tables in \texttt{Lean/Data.lean}. Column indices are $0,\ldots,2048$, return indices $1,\ldots,4096$. Return index zero is an unused placeholder. The tables claim $C_i\le c_i$ and $R_k\le r_k$. Each entry has one designated inequality whose right side, evaluated on the tables, is at most the proposed bound, or its square for a squared inequality. All $c_i$ are positive, $c_0=1$, and zero return entries occur only at the vanishing lengths in this appendix.
+
+The dependencies are circular, so a separate argument is necessary. Take the smallest real $\lambda\ge1$ satisfying
+\[
+ C_i\le\lambda^i c_i,\qquad R_k\le\lambda^{k-1}r_k.
+\]
+It exists since there are finitely many bounds and the ones with exponent zero already hold. Suppose $\lambda>1$.
+
+\begin{itemize}
+\item Every positive-index column bound is strict. In (A.1) the exponents on the right are $2i-2$ and $2i-1$, both below $2i$. In (A.2) both exponents are again strictly smaller than $2i$.
+\item A return bounded by a positive constant is strict. A split with $p+q=k-1>0$ is strict by the column result.
+\item In (A.4) and (A.5) the exponents of the two return entries average to $2m-1$. The positive additive $e$ in the first factor has strictly smaller exponent than $2y-1$. In (A.5) the exponent of $C_{2j}^2$ is $4j<2(m+j)-1$. Thus the resulting bound is strict.
+\item In (A.6) the exponents are $k-3$ and $k-2$, below $k-1$. In (A.7) the square of $v$ scales by at most $\lambda^{62}$, hence each product in the sum scales by at most $\lambda^{31+29}$. The other term has exponent 43. Both are below 61.
+\end{itemize}
+
+Thus every constraint with positive coefficient and positive exponent is strict, contradicting minimality by decreasing $\lambda$ slightly. This proves the claimed bounds at $\lambda=1$.
+
+
+\subsection{Checking the finite table}
+The column bounds use 2037 ordinary estimates and 11 orthogonal estimates beyond the initial entry. The return table uses 33 base entries including the placeholder, two applications of the cap $2^{-16}$, 2042 splits, 2013 interpolation bounds, six applications of (A.6) and the single bound (A.7). The base entries use vanishing below 17 and at even lengths through 32, $2^{-21}$ for odd lengths from 17 to 27 (the actual returns here vanish), and $2^{-16}$ at 29 and 31. The two further uses of the cap are at 33 and 34. The collision bounds use exactly $64,128,256,512,1024,2048$. Before the three sums in (1) are evaluated, each $r_{j+1}x^{-j}$ is rounded upwards to the next multiple of $1/D$ or left fixed if already exact. The comparison uses integer arithmetic. See \texttt{ShortCycles/Lean/Checks.lean} and \texttt{WindowData.lean} in~\cite{code}.
+
+\begin{thebibliography}{9}
+\bibitem{vo} Sophie Van Outryve and Evin, \emph{Packing power-of-two cycles in graphs of girth at least 53}, 16 December 2026.
+\href{https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth}{Preprint and Lean source, commit \texttt{ac50356}}.
+\bibitem{nostos} Prixkuri / Nostos project, \emph{Even girth, fixed girth and treewidth}, \S4.5.
+\href{https://github.com/Prixkuri/Erdos-64/blob/3d7dbb25bd097990361d79d4498d298ed2d31fc8/docs/chapters/girth.en.md}{Chapter and associated notes}.
+\bibitem{fang} R. Fangtang, \emph{Power-of-Two Cycles and Even-Cycle Intervals in Graphs of Minimum Degree Three and Large Girth}, \href{https://hexagonmath.org/pdf/2612.07229v1}{Hexagon 2612.07229v1}, 2026.
+\bibitem{code} B. M\'arquez Rivera, \emph{Erd\H{o}s 64}, \texttt{ShortCycles} verification package, \repo.
+\end{thebibliography}
+\end{document}
