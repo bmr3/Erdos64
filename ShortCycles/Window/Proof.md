@@ -1,6 +1,6 @@
 # A logarithmic bound for power-of-two cycles at girth 31
 
-Bruno Márquez Rivera · 28 December 2026 · AI-assisted working proof for review
+Bruno Márquez Rivera · 28 December 2026 · AI-assisted proof formalized in Lean 4
 
 ## Statements
 
@@ -16,7 +16,7 @@ $$
 
 **Corollary 3.** Let $G$ have minimum degree at least three. If there is no dyadic cycle of length at most $q$, then some single non-dyadic length in $\{3,\ldots,28,30\}$ occurs on more than $n/2430000$ edge-disjoint cycles. At girth at least 29, more than $n/180000$ edge-disjoint 30-cycles are necessary. In cubic graphs the cycles in each packing are also vertex-disjoint.
 
-These are partial results on Erdős #64. The proof adapts the [high-girth work of Sophie Van Outryve and Evin](https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth). We use their propagation theorem, a different initial estimate from signed walk moments, and a finite simple-path argument with a degree-dependent starting weight. The graph argument is written mathematics. [Section 7](#7-verification-boundary) lists its formalized inputs.
+These are partial results on Erdős #64. The proof adapts the [high-girth work of Sophie Van Outryve and Evin](https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth). We use their propagation theorem, a different initial estimate from signed walk moments, and a finite simple-path argument with a degree-dependent starting weight. [Section 7](#7-verification-boundary) links the complete Lean statements and explains their scope.
 
 ## 1. Deriving the packing statements
 
@@ -51,7 +51,7 @@ $$
 
 For clarity, here are the exact inputs to (1).
 
-* Use Sections 2–5 of the [walk proof](../Walk/Proof.md), with the small-degree modifications in Section 1 of the [deficit proof](../Deficit/Proof.md). Up to length 32 every even return vanishes, since a non-simple cyclically nonbacktracking walk needs at least twice the girth and a simple 32-cycle is excluded. Odd lengths through 27 are absent. These give all the initial estimates there, including uniqueness for 16-edge paths. The missing lengths used at the later collision steps are $64,128,256,512,1024,2048$. No assumption at a larger length is needed for this table.
+* Use Appendix A of the [paper](../../Manuscript/Girth31.pdf). It incorporates the small-degree modifications and explains the length-62 inequality without assuming that a maximizing probe exists. Up to length 32 every even return vanishes, since a non-simple cyclically nonbacktracking walk needs at least twice the girth and a simple 32-cycle is excluded. Odd lengths through 27 are absent. These give all the initial estimates there, including uniqueness for 16-edge paths. The missing lengths used at the later collision steps are $64,128,256,512,1024,2048$. No assumption at a larger length is needed for this table.
 * The preceding argument bounds $S_k$ by the entries `Check64.rad k / Check64.D` for $1\le k\le4096$. Use the **Walk** table only. The [original table checks](../Lean/Checks.lean) and `Check64.validated` certify its numerical inequalities. Here `Check64.D` is $2^{192}$, unrelated to the graph deficit.
 * The [additional rate table](../Lean/WindowData.lean) uses these identical return entries. The theorem `Check64.opening` proves the three upper comparisons for the table after rounding upwards and also the initial gain below. The ceilings in millionths are $997481,639105,407$. No use is made of a change of rate without recalculating its cost.
 
@@ -104,7 +104,7 @@ $$
  +\frac{40}{2^9}\left(1+\frac1{16K}\right)\frac43 <1 .
 $$
 
-This proves by induction that all uses of Section 3 are valid. The final block requires no further short budget. For $L$, each ordinary block costs at most $2T_{h+1}/m_h$, and $q/(2m_i)\le T_{i+1}/m_i$ covers the final block. Since $\rho$ exceeds all the rates on these new blocks and also exceeds $c$,
+This proves by induction that all uses of Section 3 are valid. The final block requires no further short budget. For $L$, each ordinary block costs at most $2T_{h+1}/m_h$, and the final block contributes at most $2q/(2m_i)=q/m_i\le 2T_{i+1}/m_i$. Since $\rho$ exceeds all the rates on these new blocks and also exceeds $c$,
 
 $$
  L(q,\rho)\le0.000407+\frac{2}{M(1-u)}
@@ -191,6 +191,6 @@ It follows that $0<1.5D(H)-0.0005n$, contradicting the hypothesis of Theorem 1.
 
 ## 7. Verification boundary
 
-The [reproduction guide](../README.md) gives the commands and dependencies. For this proof the essential Lean targets are `Check64.validated`, `Check64.opening`, `Walk64.jump` and `Walk64.terminalColumns`. The `Shift64` targets verify scalar identities after clearing denominators, given the stated inequality. The generic propagation step comes from the pinned upstream Lean development. The additional [exact checker](check.py) tests the rational constants, including the new rates and degree inequalities. The [log](check.log) records its output.
+The [formal statements](../../Girth31/Main31.lean) cover Theorem 1, both packing corollaries and the minimum-degree specialization. The [reproduction guide](../../Girth31/README.md) identifies all inputs. The formal argument includes the graph-to-table comparison, propagation to arbitrary orders, the terminal column estimate, the path decomposition and the deficit and deletion arguments. The original source of the propagation lemma is pinned separately. The machine-checked proof works directly with the signed real moments and handles the supremum at 62 without an attainment hypothesis. See the [paper](../../Manuscript/Girth31.pdf), Appendix A.
 
-Sections 1 and 4–6, the interpretation of `ColumnBound`, the walk-to-table comparison and the changes for low degrees require mathematical review. The final graph statements have no end-to-end Lean proof in this repository. The older `Crowd64` table and the original survival lemma are not assumed in this proof.
+The [Python checker](check.py) independently recomputes rational constants. The graph theorem needs neither its output nor the separate congestion certificate. The formalization here covers the hypotheses stated at the top of this page. Other local assumptions in the earlier [walk note](../Walk/Proof.md), the random-walk estimates and the proposed girth-six extension are outside the formal result.

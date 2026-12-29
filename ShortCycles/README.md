@@ -1,20 +1,16 @@
-# Reproducing the girth and packing results
+# Short-cycle calculations and earlier results
 
-Start with [Theorem 1 and Corollaries 2–3](Window/Proof.md). The [summary](SUBMISSION.md) gives the intended scope of external review.
+## Full Girth31 proof
 
-## What needs checking
+Run `bash Girth31/reproduce.sh` from the repository root to check [Theorem 1 and Corollaries 2–3](Window/Proof.md). The [reproduction guide](../Girth31/README.md) identifies the pinned dependencies, [Lean statements](../Girth31/Main31.lean) and [full replay](../Girth31/replay.log). The [submission draft](SUBMISSION.md) sets out the scope of review.
 
-| Step | Written argument | Automated evidence |
-| --- | --- | --- |
-| Short returns through length 4096 | [Walk, §§2–5](Walk/Proof.md) and [small-degree adaptation, §1](Deficit/Proof.md) | [Table conditions](Lean/Checks.lean), `Check64.validated` and the conditional scalar theorems in [Shift](Lean/Shift.lean) |
-| New rates and propagation | [Window, §§2–4](Window/Proof.md) | `Check64.opening` in [WindowData](Lean/WindowData.lean), `Walk64.jump` and `Walk64.terminalColumns` in [Shift](Lean/Shift.lean), [rational checks](Window/check.py) |
-| Truncation, degree deficit and packing | [Window, §§1, 5–6](Window/Proof.md) | Exact constants in [check.log](Window/check.log). The graph reasoning is written. |
+The graph theorem uses the Walk table and the propagation machinery of the [upstream high-girth proof](https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth). The full replay includes the graph argument, the numerical comparison and the packing proofs.
 
-The [walk proof](Walk/Proof.md) also proves an interval alternative. The [congestion proof](Congestion/Proof.md) allows additional short cycles. The [deficit proof](Deficit/Proof.md) gives an independent spectral consequence and a packing bound without a logarithmic cutoff. These earlier results use different numerical rates. The new logarithmic argument uses the Walk table only. It does not require the Crowd table, the older survival lemma, or the exploratory notes.
+## Earlier results and optional checks
 
-The [upstream high-girth preprint](https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth) supplies the propagation machinery. The proof of the graph theorem in this repository is computer-assisted and has no end-to-end Lean declaration.
+The [walk proof](Walk/Proof.md) includes a separate interval alternative. The [congestion proof](Congestion/Proof.md) allows additional short cycles. The [deficit proof](Deficit/Proof.md) gives an independent spectral consequence and a packing bound without a logarithmic cutoff. These notes use different rates. The scope statements in those documents refer to those earlier results. Girth31 does not use the Crowd table, the older survival lemma or the exploratory notes.
 
-## One-command check
+The rest of this page describes the **optional Std-only check**. It checks the tables, selected Lean lemmas and additional arithmetic from the earlier work. Use the full Girth31 command above for the graph theorem.
 
 From the repository root use Linux, Bash, Python 3.10 or later, GNU coreutils, sed, curl and Lean 4.28.0 (Std only). No Mathlib, C++ compiler or TeX installation is needed for this check. Use a clean checkout of the commit under review. The two commands below are alternatives.
 

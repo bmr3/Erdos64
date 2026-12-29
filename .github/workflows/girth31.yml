@@ -7,7 +7,8 @@ on:
       - 'Girth31/*.sh'
       - 'Girth31/*.py'
       - 'Girth31/lean-toolchain'
-      - 'ShortCycles/Lean/**.lean'
+      - 'Girth31/SHA256SUMS'
+      - 'ShortCycles/**'
       - '.github/workflows/girth31.yml'
   workflow_dispatch:
 

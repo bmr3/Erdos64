@@ -18,7 +18,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a computer-assisted argument for the Erd\H{o}s--Gy\'arf\'as conjecture at girth at least 31. For minimum degree three the forced cycle has length less than $40\,960(1+\lfloor\log_2 n\rfloor)$. We also allow girth 29 if 30-cycles are absent. The proof combines signed moments for nonbacktracking walks, a finite table of inequalities, the propagation argument of Van Outryve and Evin, and a degree-weighted truncation of simple paths. A bound on the total degree deficit yields edge-disjoint packings at one common length. Lean checks selected inputs. The graph proof is written and is prepared for independent review.
+We give a computer-assisted argument for the Erd\H{o}s--Gy\'arf\'as conjecture at girth at least 31. For minimum degree three the forced cycle has length less than $40\,960(1+\lfloor\log_2 n\rfloor)$. We also allow girth 29 if 30-cycles are absent. The proof combines signed moments for nonbacktracking walks, a finite table of inequalities, the propagation argument of Van Outryve and Evin, and a degree-weighted truncation of simple paths. A bound on the total degree deficit yields edge-disjoint packings at one common length. The graph theorem and its packing corollaries are formalized in Lean 4, with statements in Mathlib and an explicit adjacency-matrix formulation of the girth-31 case.
 \end{abstract}
 
 \section*{Statements}
@@ -124,7 +124,7 @@ It remains to verify the short budgets. Write $u=a'/c$. Earlier blocks only get 
  +\frac{40}{2^9}\left(1+\frac1{16K}\right)\frac43 <1 .
 \]
 
-This proves by induction that all uses of Section 3 are valid. The final block requires no further short budget. For $L$, each ordinary block costs at most $2T_{h+1}/m_h$, and $q/(2m_i)\le T_{i+1}/m_i$ covers the final block. Since $\rho$ exceeds all the rates on these new blocks and also exceeds $c$,
+This proves by induction that all uses of Section 3 are valid. The final block requires no further short budget. For $L$, each ordinary block costs at most $2T_{h+1}/m_h$, and the final block contributes at most $2q/(2m_i)=q/m_i\le 2T_{i+1}/m_i$. Since $\rho$ exceeds all the rates on these new blocks and also exceeds $c$,
 
 \[
  L(q,\rho)\le0.000407+\frac{2}{M(1-u)}
@@ -211,9 +211,14 @@ It follows that $0<1.5D(H)-0.0005n$, contradicting the hypothesis of Theorem 1.
 
 
 \section{Verification and attribution}
-For the exact checks, run \texttt{bash ShortCycles/reproduce.sh} at the repository root with Lean 4.28.0, Python 3.10 or later and the utilities listed in the guide. The accompanying repository~\cite{code} supplies the tables, exact checks and a fresh kernel replay. The relevant targets are \texttt{Check64.validated}, \texttt{Check64.opening}, \texttt{Walk64.jump} and \texttt{Walk64.terminalColumns}. The \texttt{Shift64} lemmas establish the scalar recurrence under explicit premises. The graph interpretation, simultaneous comparison, final truncation and packing deductions require mathematical review. No end-to-end Lean verification is claimed.
+The repository~\cite{code} contains an end-to-end Lean 4.28.0 proof. Run \texttt{bash Girth31/reproduce.sh} from its root. The script regenerates the tables, compiles the graph proof from source and replays the public theorems and their dependencies in an empty kernel environment at trust level zero. The permitted axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The program that searches for numerical bounds is outside the proof.
 
-The author directed this AI-assisted investigation. OpenAI assistants generated the mathematical arguments, code and exposition. Codex (GPT-6) prepared the logarithmic extension and ran the verification scripts. We credit the propagation framework and Lean development to the project in~\cite{vo}.
+In \texttt{Girth31/Main31.lean}, the names \texttt{Girth31.main} and \texttt{Girth31.theorem1} state the minimum-degree and deficit forms using Mathlib's extended girth and simple cycles. The names \texttt{commonPower}, \texttt{commonShort} and \texttt{commonThirty} in the same namespace give the packing conclusions. The theorem \texttt{literal} uses a Boolean adjacency matrix and an injective cyclic list of vertices.
+
+The formal argument uses the opposite convention for directed edges, conjugate by reversal to Appendix A. It takes suprema over normalized nonnegative integer probes. These probes are dense among nonnegative unit vectors by rational approximation and clearing denominators. The proof of (A.7) below avoids any attainment assumption. For (5) the formalization uses a weaker source norm estimate and the inequality
+$2(0.999389)^{20480}\le\rho^{20480}$ in place of logarithms. These choices give the same graph statements.
+
+The author directed this AI-assisted investigation. OpenAI assistants generated the mathematical arguments, code, formal proofs and exposition. Codex (GPT-6) developed the logarithmic extension, integrated the Lean proof and ran the verification scripts. The propagation framework and its formal development are due to the project in~\cite{vo}. Independent mathematical review is welcome.
 
 \appendix
 \section{Short-return estimates and simultaneous comparison}
@@ -237,9 +242,9 @@ The second inequality is valid also for arbitrary signed $x$ since $F_i(x)=\lang
 
 A closed nonbacktracking walk may retrace the first edge in its last step. Remove such terminal pairs as long as possible. A nonempty closed nonbacktracking walk cannot shrink to nothing, since that would require an immediate reversal. In a cyclically nonbacktracking closed walk with a repeated vertex, cutting at a repetition gives two closed walks without internal immediate reversals, each of length at least the girth. Therefore every even return of length at most 32 vanishes, and all returns shorter than 17 vanish. In particular $C_i^2\le2^{-i}$ for $0\le i\le16$.
 
-All returns of length below 29 vanish. The normalized table permits positive upper bounds at some of these entries.
+In fact all returns below length 29 vanish. The table permits slack at some odd indices.
 
-There is at most one nonbacktracking path of length 16 between any fixed pair of vertices. Such paths are simple by girth. The symmetric difference of two distinct paths would be a nonempty even-degree graph with an even number of edges at most 32. Its edge decomposition into simple cycles could contain only one cycle by girth, an impossibility. The sum of conditional extension weights is at most one, since every turn block has row sums at most one. Now expose any first $k-16\ge1$ steps after fixing the first edge. Each prefix admits at most one continuation back to the root and its conditional weight is at most $2^{-16}$. This proves $R_k\le2^{-16}$ for all $k\ge17$.
+There is at most one nonbacktracking path of length 16 between any fixed pair of vertices. Such paths are simple by girth. The symmetric difference of two distinct paths would be a nonempty even-degree graph with an even number of edges at most 32. Its edge decomposition into simple cycles could contain only one cycle by girth, an impossibility. The sum of conditional extension weights is at most one, since every turn block has row sums at most one. For $k\ge 17$, fix the first edge and expose a prefix of $k-16$ edges in total. Each prefix admits at most one continuation back to the root and its conditional weight is at most $2^{-16}$. This proves $R_k\le2^{-16}$ for all $k\ge17$.
 
 There is a useful refinement of (A.1). The vectors $X_{16},X_{14},\ldots,X_0$ have pairwise disjoint supports. Otherwise, dropping the common last oriented edge gives two paths from $v$ of distinct even lengths at most 16 ending at the same vertex. The same symmetric-difference argument applies, including length zero. For $1\le l\le8$, $l<i$, $q=2i-17\ge0$, iterate (A.1) and use a common $X_q$ in the inner products. This gives
 \[
@@ -260,7 +265,7 @@ Apply (A.1) to the sequence starting at $Y_2$. The bilinear term is $F_{i+1}-F_i
  F_y\ge 2^{b-y}F_b-(y-b)2^{1-y}D_2
  \quad (y\ge b\ge2). \tag{A.3}
 \]
-The latter follows by summing $2^iF_i-2^{i-1}F_{i-1}\ge-2D_2$. The integer version after clearing denominators follows from the Lean target \texttt{Shift64.moments}.
+The latter follows by summing $2^iF_i-2^{i-1}F_{i-1}\ge-2D_2$. The Lean proof of (A.3) works directly with real vectors in \texttt{Moments31.lean}.
 
 Take any nonnegative unit vector $x$ supported on the edges leaving a single vertex, as in Appendix A.1. For $m\ge17$, $1\le j\le m-2$, put $y=m-j$. Apply (A.3) to the \emph{signed} vector $u=X_{2j}-t x$, $t>0$. Then
 \[
@@ -302,22 +307,31 @@ For a remaining walk $v_0,\ldots,v_k$ the root occurs only at the ends. The walk
 \]
 where $A_{u,p}$ is the return matrix at $u$. Indeed the row and column of $B_u$ have Euclidean norms at most $\sqrt{w_u}$. This costs at most $(q-1)R_pR_q$. The split at the root adds one more copy. Overcounting tied cuts and other extra walks is harmless by nonnegativity, proving (A.6).
 
-For the next step choose a root and a single nonnegative unit vector $x$ \emph{attaining $R_{62}$}. Then
+The return at length 62 needs care. A retraced edge can lead to a different root, so (A.6) does not give $H_{32}(x)\le U_{64}$ for every probe $x$. Keep one normalized root probe fixed and put
 \[
- H_{32}(x)=f_{64}(x)-\tfrac12 f_{62}(x)\le U_{64}.
+ d=R_{62}-f_{62}(x),\qquad v=\sqrt{2^{-31}+U_{64}/2},\qquad
+ K_*=\sum_{h=0}^8 2^{9-h} C_{29-2h}.
 \]
-This is where maximization is essential. A retraced edge can lead to a return at a different root, so the estimate need not hold for each individual test vector. By the short-return estimates, $D_2(x)\le2$ by orthogonality. By (A.3) we have $\|Y_{32}\|\le v=\sqrt{2^{-31}+U_{64}/2}$. For $j=62,60,\ldots,46$,
+Here $d\ge0$ and $v>0$. Orthogonality gives $D_2(x)\le2$. By (A.6),
+$H_{32}(x)\le U_{64}+d/2$. Thus (A.3) yields
+$\|Y_{32}\|^2\le v^2+d/4$. Expanding $(v-\|Y_{32}\|)^2\ge0$ gives
+$8v\|Y_{32}\|\le 8v^2+d$. For $j=62,60,\ldots,46$,
 \[
  f_j(x)-\tfrac12 f_{j-2}(x)=\langle Y_{32},JX_{j-33}\rangle .
 \]
-Telescoping at this same vector gives
+Telescoping at this same probe yields $2^9 f_{62}(x)\le K_*\|Y_{32}\|+R_{44}$. Multiply by $8v$ and substitute the preceding estimate to obtain
+\[
+ (8v\,2^9+K_*) f_{62}(x)\le 8v(vK_*+R_{44})+K_*R_{62}.
+\]
+The right side is independent of the probe. Taking the supremum on the left cancels $K_*R_{62}$, so
 \[
  R_{62}\le 2^{-9}R_{44}+v\sum_{h=0}^8 2^{-h} C_{29-2h}. \tag{A.7}
 \]
+This derivation also works on a dense family of probes for which attainment is unavailable.
 
 \subsection{Why the numerical inequalities suffice}
 
-Let $D=2^{192}$ and let $c_i=\mathrm{col}(i)/D$, $r_k=\mathrm{rad}(k)/D$ be the tables in \texttt{Lean/Data.lean}. Column indices are $0,\ldots,2048$, return indices $1,\ldots,4096$. Return index zero is an unused placeholder. The tables claim $C_i\le c_i$ and $R_k\le r_k$. Each entry has one designated inequality whose right side, evaluated on the tables, is at most the proposed bound, or its square for a squared inequality. All $c_i$ are positive, $c_0=1$, and zero return entries occur only at the vanishing lengths in this appendix.
+Let $D=2^{192}$ and let $c_i=\mathrm{col}(i)/D$, $r_k=\mathrm{rad}(k)/D$ be the tables in \texttt{ShortCycles/Lean/Data.lean}. Column indices are $0,\ldots,2048$, return indices $1,\ldots,4096$. Return index zero is an unused placeholder. The tables claim $C_i\le c_i$ and $R_k\le r_k$. Each entry has one designated inequality whose right side, evaluated on the tables, is at most the proposed bound, or its square for a squared inequality. All $c_i$ are positive, $c_0=1$, and zero return entries occur only at the vanishing lengths in this appendix.
 
 The dependencies are circular, so a separate argument is necessary. Take the smallest real $\lambda\ge1$ satisfying
 \[
@@ -344,6 +358,6 @@ The column bounds use 2037 ordinary estimates and 11 orthogonal estimates beyond
 \bibitem{nostos} Prixkuri / Nostos project, \emph{Even girth, fixed girth and treewidth}, \S4.5.
 \href{https://github.com/Prixkuri/Erdos-64/blob/3d7dbb25bd097990361d79d4498d298ed2d31fc8/docs/chapters/girth.en.md}{Chapter and associated notes}.
 \bibitem{fang} R. Fangtang, \emph{Power-of-Two Cycles and Even-Cycle Intervals in Graphs of Minimum Degree Three and Large Girth}, \href{https://hexagonmath.org/pdf/2612.07229v1}{Hexagon 2612.07229v1}, 2026.
-\bibitem{code} B. M\'arquez Rivera, \emph{Erd\H{o}s 64}, \texttt{ShortCycles} verification package, \repo.
+\bibitem{code} B. M\'arquez Rivera, \emph{Erd\H{o}s 64}, \href{https://github.com/bmr3/Erdos64/tree/bc1abeedc9efcde108784b0957e0b3ee3cf7790d/Girth31}{Girth31 verification package, commit \texttt{bc1abee}}.
 \end{thebibliography}
 \end{document}
