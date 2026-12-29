@@ -1,0 +1,28 @@
+name: Girth31
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Girth31/**.lean'
+      - 'Girth31/*.sh'
+      - 'Girth31/*.py'
+      - 'Girth31/lean-toolchain'
+      - 'ShortCycles/Lean/**.lean'
+      - '.github/workflows/girth31.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Rebuild and replay the graph theorem and packings
+        run: bash Girth31/reproduce.sh
+      - name: Check that tracked sources stayed unchanged
+        run: git diff --exit-code HEAD --
