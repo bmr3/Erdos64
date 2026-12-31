@@ -32,6 +32,10 @@ The optional first argument is the path to an already downloaded, unmodified [Gi
 4. A negative control proves a dummy statement from a planted extra axiom, in a separate module. The audit must reject it specifically because of that axiom. The dummy module is never imported by the proof.
 5. [KernelAudit.lean](../ShortCycles/Lean/KernelAudit.lean) traverses the transitive dependencies of each named theorem, including its type. It rejects unsafe and partial declarations and permits only **propext**, **Classical.choice** and **Quot.sound** as axioms. It replays the union of the dependencies in an empty Lean environment at trust level zero, then compares the target types and proof terms. This covers dependencies used from Mathlib and the upstream proof as well. It uses Lean's own kernel again. The independent task for a reviewer is to check the intended mathematical statement and the trust boundary.
 
+## External verification
+
+Erdős Problem a Day reported **VERIFIED as a partial result** for submission `t2dm4h` in correspondence with the author. The reviewers rebuilt the Lean proof, independently restated the main and packing theorems in Mathlib, ran a fresh kernel replay with only the three standard axioms, and reproduced the Appendix A counts and ceilings with their own checker. Their review is separate from the project runs below. See the [verification note](../README.md#external-verification).
+
 ## Audit record
 
 The [GitHub Actions run](https://github.com/bmr3/Erdos64/actions/runs/52425228943) on Ubuntu 24.04 installed Lean, prepared Mathlib, verified the upstream file and the generated tables, compiled 36 modules, rejected the negative control and replayed **28,375 distinct declarations for 15 targets**. The [second run](replay.log) used a separate fresh GitHub checkout with the toolchain and Mathlib prepared beforehand. Both reported the same closure size and passed the clean-tree check. The per-target counts overlap.
@@ -60,6 +64,12 @@ Let b be the bit length of n. The function [cap](Packing31.lean) selects the lea
 
 The [Mathlib bridge](SimpleGraph31.lean) proves equivalences for cycles, vertex degrees, girth and deficit. The [family predicate](MathlibPacking31.lean) uses pairwise disjoint sets of undirected edges. The length is chosen outside the family quantifier. Every member is a closed walk satisfying IsCycle. In subcubic graphs their supports are pairwise disjoint. The hypotheses do not restrict the graph order, maximum degree, connectivity or planarity.
 
+## Relation to Ma’s question and the cutoff
+
+The degree-deficit result answers [Ma’s Section 7 question](https://arxiv.org/html/2612.42014v1#S7) with $(g_{\ast},\varepsilon)=(31,1/3000)$. Girth at least 31 discharges both short-cycle hypotheses of `Girth31.theorem1`. The earlier girth-53 proof gives $(53,1/1000)$. See the [comparison](../README.md#ma-and-the-degree-deficit) for the tradeoff.
+
+The strict upper bound $40960b$ equals $n$ at $819{,}200$. It first excludes an otherwise admissible power of two at $n=2^{20}=1{,}048{,}576$, where the cap is $524{,}288$. The [cutoff calculation](../README.md#when-the-length-bound-matters) concerns the existence theorem. The packing bounds are separate conclusions.
+
 ## Proof map
 
 | Step | Main sources |
@@ -73,6 +83,6 @@ The [Mathlib bridge](SimpleGraph31.lean) proves equivalences for cycles, vertex 
 
 The helper lemmas expose their inputs. In particular, some take a walk estimate, a terminal bound or a robust existence theorem. [Chain31](Chain31.lean) proves the robust theorem from the original graph hypotheses. [Main31](Main31.lean) supplies it to the packing and Mathlib lemmas. These are the public results to audit.
 
-For the typeset paper, run **bash Manuscript/build.sh** from the updated repository root with pdfLaTeX, AMS, Latin Modern, geometry and hyperref. The output is build/paper/Girth31.pdf. Typesetting is independent of the Lean proof.
+For the typeset paper, run **bash Manuscript/build.sh** from the updated repository root with pdfLaTeX, AMS, Latin Modern, geometry and hyperref. The script writes the PDF and a [single-file arXiv source archive](../Manuscript/Girth31-arXiv.zip) to build/paper using Python 3 for packaging. Typesetting is independent of the Lean proof.
 
-Bruno Márquez Rivera directed the work. OpenAI assistants generated the mathematical arguments, code and exposition. Codex (GPT-6) formalized and tested this revision. No human peer review or external verdict is asserted.
+Bruno Márquez Rivera directed the work. OpenAI assistants generated the mathematical arguments, code and exposition. Codex (GPT-6) formalized and tested this revision. No human peer review is claimed.

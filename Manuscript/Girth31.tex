@@ -4,32 +4,35 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Power-of-two cycles at girth 31},pdfauthor={Bruno Marquez Rivera}}
+\hypersetup{
+  pdftitle={A Logarithmic Bound for Power-of-Two Cycles at Girth 31},
+  pdfauthor={Bruno M\'arquez Rivera},
+  pdfsubject={The Erd\H{o}s--Gy\'arf\'as conjecture for graphs of large girth},
+  pdfkeywords={cycle lengths, girth, minimum degree, graph theory, Lean 4}
+}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
-\newcommand{\repo}{\url{https://github.com/bmr3/Erdos64}}
 \emergencystretch=2em
 \raggedbottom
 \clubpenalty=10000
 \widowpenalty=10000
 \title{A Logarithmic Bound for Power-of-Two Cycles\\at Girth 31}
 \author{Bruno M\'arquez Rivera}
-\date{28 December 2026}
+\date{\normalsize 28 December 2026 \enspace$\cdot$\enspace Revised 31 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a computer-assisted argument for the Erd\H{o}s--Gy\'arf\'as conjecture at girth at least 31. For minimum degree three the forced cycle has length less than $40\,960(1+\lfloor\log_2 n\rfloor)$. We also allow girth 29 if 30-cycles are absent. The proof combines signed moments for nonbacktracking walks, a finite table of inequalities, the propagation argument of Van Outryve and Evin, and a degree-weighted truncation of simple paths. A bound on the total degree deficit yields edge-disjoint packings at one common length. The graph theorem and its packing corollaries are formalized in Lean 4, with statements in Mathlib and an explicit adjacency-matrix formulation of the girth-31 case.
+Every nonempty finite simple graph on $n$ vertices with minimum degree at least three and girth at least 31 contains a simple cycle of power-of-two length less than $40\,960(1+\lfloor\log_2 n\rfloor)$. The bound still holds at girth at least 29 if there is no 30-cycle and $\sum_v\max(0,3-d_v)\le n/3000$, where $d_v$ denotes the degree of $v$. This gives explicit constants for a question of Ma. We combine signed moments of nonbacktracking walks, a finite table of inequalities, the propagation argument of Van Outryve and Evin, and a degree-weighted truncation of simple paths. We also obtain packings of edge-disjoint cycles of one common length. We formalize the theorem and the packing corollaries in Lean~4.
 \end{abstract}
 
-\section*{Statements}
-All graphs are finite, nonempty, simple and undirected. Write $n=|V|$, $b=1+\lfloor\log_2 n\rfloor$, and let $q$ be the smallest power of two at least $20\,480b$. Thus $q<40\,960b$. A dyadic cycle is a simple cycle of length $2^e$ with $e\ge2$. Define the degree deficit by
-
+\section*{Main results}
+The Erd\H{o}s--Gy\'arf\'as conjecture~\cite{erdos} asks whether minimum degree at least three forces a cycle of power-of-two length. The general case remains open. All graphs here are finite, nonempty, simple and undirected. Write $n=|V|$, $b=1+\lfloor\log_2 n\rfloor$, and let $q$ be the smallest power of two at least $20\,480b$. Thus $q<40\,960b$. A dyadic cycle is a simple cycle of length $2^e$ with $e\ge2$. Forests have infinite girth. Define the degree deficit by
 \[
-D(H)=\sum_{u\in V(H)}(3-d_u)_+,\qquad d_u=\deg_H(u).
+D(H)=\sum_{u\in V(H)}(3-d_u)_+,\qquad d_u=\deg_H(u),\qquad x_+=\max(x,0).
 \]
 
 \begin{theorem}
-If $H$ has girth at least 29, has no 30-cycle and satisfies $D(H)\le n/3000$, then it has a dyadic cycle of length at most $q$. In particular this applies at girth at least 31. A forest is taken to have infinite girth.
+If $H$ has girth at least 29, has no 30-cycle and satisfies $D(H)\le n/3000$, then it has a dyadic cycle of length at most $q$. In particular, girth at least 31 and minimum degree at least three suffice.
 \end{theorem}
 
 \begin{corollary}
@@ -40,7 +43,18 @@ If the minimum degree is at least three, the girth is at least 29 and there is n
 Let $G$ have minimum degree at least three. If there is no dyadic cycle of length at most $q$, then some single non-dyadic length in $\{3,\ldots,28,30\}$ occurs on more than $n/2\,430\,000$ edge-disjoint cycles. At girth at least 29, more than $n/180\,000$ edge-disjoint 30-cycles are necessary. In cubic graphs the cycles in each packing are also vertex-disjoint.
 \end{corollary}
 
-The unrestricted problem remains open. The closest comparison is the girth-53 preprint of Van Outryve and Evin~\cite{vo}. Their upper length bound is $1\,266\,205b$, with a lower exponent of 11 and a larger admissible deficit $n/1000$. Our argument allows smaller powers. It uses their propagation theorem, a different initial estimate from signed walk moments, and a finite simple-path argument with a degree-dependent starting weight. For other high-girth results see~\cite{nostos,fang}.
+\paragraph{Ma's question.}
+At the end of Section~7, Ma~\cite{ma} asks whether girth at least $g_*$ and $D(H)\le\varepsilon n$ force a dyadic cycle for some absolute constants $g_*$ and $\varepsilon>0$. Since girth at least 31 excludes 30-cycles, Theorem~1 gives $(g_*,\varepsilon)=(31,1/3000)$. The earlier theorem of Van Outryve and Evin~\cite{vo} also gives an affirmative answer, with $(53,1/1000)$.
+
+\paragraph{Comparison with earlier results.}
+Van Outryve and Evin allow a larger deficit and guarantee an exponent of at least 11. Using their propagation theorem, we lower the sufficient girth from 53 to 31 and the coefficient in the length bound from $1\,266\,205$ to $40\,960$, allowing smaller exponents.
+
+Ma's interval theorem~\cite[Theorem~1.2]{ma} gives every even length in $[t^9,t^{10}]$ for some $3g/10\le t\le\log n$ when the minimum degree is at least three and the girth $g$ is sufficiently large. Here $\log$ is natural. This implies a dyadic length below $2(\log n)^9$. Our bound is logarithmic in $n$ and uses an explicit girth threshold. We make no assertion about an interval of lengths. For related results see~\cite{nostos,fang}.
+
+\paragraph{When does the length bound give extra information?}
+Write $B(n)=40\,960b$. Since $q<B(n)\le 2q$, the dyadic lengths below $B(n)$ are precisely those at most $q$. The numerical bound $B(n)$ exceeds $n$ for $n<819\,200$, equals $n$ at $819\,200$ and is smaller thereafter. The bound first excludes a power of two that could fit on $n$ vertices at $n=2^{20}=1\,048\,576$.
+
+Indeed, the largest power of two at most $n$ is $2^{b-1}$, and $2^{b-1}/b$ is nondecreasing. For $b\le19$ we have $n<2^b<40\,960b$. For $b=20$, $B(n)=819\,200$ lies strictly between $2^{19}$ and $2^{20}$. For $b\ge21$, $2^{b-1}>40\,960b$. At $n=2^{20}$ we have $B(n)=860\,160$ and $q=524\,288$. Below this order, the content of Theorem~1 is existence.
 
 \section{Deriving the packing statements}
 
@@ -218,7 +232,11 @@ In \texttt{Girth31/Main31.lean}, the names \texttt{Girth31.main} and \texttt{Gir
 The formal argument uses the opposite convention for directed edges, conjugate by reversal to Appendix A. It takes suprema over normalized nonnegative integer probes. These probes are dense among nonnegative unit vectors by rational approximation and clearing denominators. The proof of (A.7) below avoids any attainment assumption. For (5) the formalization uses a weaker source norm estimate and the inequality
 $2(0.999389)^{20480}\le\rho^{20480}$ in place of logarithms. These choices give the same graph statements.
 
-The author directed this AI-assisted investigation. OpenAI assistants generated the mathematical arguments, code, formal proofs and exposition. Codex (GPT-6) developed the logarithmic extension, integrated the Lean proof and ran the verification scripts. The propagation framework and its formal development are due to the project in~\cite{vo}. Independent mathematical review is welcome.
+\paragraph{External verification.}
+In a report to the author on submission \texttt{t2dm4h}, \emph{Erd\H{o}s Problem a Day} returned the verdict \texttt{VERIFIED} for the partial result on Problem~64. The reviewers rebuilt the proof from source, restated the girth-31 theorem, the girth-29 version and the packing statements in Mathlib, and replayed the proof in a fresh kernel with only the three axioms listed above. Their independent checker reproduced the counts and ceilings in Appendix~A. This verdict records independent computational verification. No human peer review is claimed.
+
+\paragraph{Contributions.}
+The author directed this AI-assisted investigation. OpenAI assistants generated the mathematical arguments, code, formal proofs and exposition. Codex (GPT-6) developed the logarithmic extension, integrated the Lean proof and ran the verification scripts. The propagation framework and its formal development are due to the project in~\cite{vo}.
 
 \appendix
 \section{Short-return estimates and simultaneous comparison}
@@ -353,11 +371,13 @@ Thus every constraint with positive coefficient and positive exponent is strict,
 The column bounds use 2037 ordinary estimates and 11 orthogonal estimates beyond the initial entry. The return table uses 33 base entries including the placeholder, two applications of the cap $2^{-16}$, 2042 splits, 2013 interpolation bounds, six applications of (A.6) and the single bound (A.7). The base entries use vanishing below 17 and at even lengths through 32, $2^{-21}$ for odd lengths from 17 to 27 (the actual returns here vanish), and $2^{-16}$ at 29 and 31. The two further uses of the cap are at 33 and 34. The collision bounds use exactly $64,128,256,512,1024,2048$. Before the three sums in (1) are evaluated, each $r_{j+1}x^{-j}$ is rounded upwards to the next multiple of $1/D$ or left fixed if already exact. The comparison uses integer arithmetic. See \texttt{ShortCycles/Lean/Checks.lean} and \texttt{WindowData.lean} in~\cite{code}.
 
 \begin{thebibliography}{9}
+\bibitem{erdos} P. Erd\H{o}s, \href{https://doi.org/10.1016/S0012-365X(96)00173-2}{\emph{Some old and new problems in various branches of combinatorics}}, Discrete Math. \textbf{165--166} (1997), 227--231.
+\bibitem{ma} Fuhong Ma, \emph{The Erd\H{o}s--Gy\'arf\'as conjecture for graphs of large girth}, \href{https://arxiv.org/abs/2612.42014v1}{arXiv:2612.42014v1} [math.CO], 25 December 2026. See Theorem~1.2 and the question following Corollary~7.1.
 \bibitem{vo} Sophie Van Outryve and Evin, \emph{Packing power-of-two cycles in graphs of girth at least 53}, 16 December 2026.
 \href{https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth}{Preprint and Lean source, commit \texttt{ac50356}}.
 \bibitem{nostos} Prixkuri / Nostos project, \emph{Even girth, fixed girth and treewidth}, \S4.5.
 \href{https://github.com/Prixkuri/Erdos-64/blob/3d7dbb25bd097990361d79d4498d298ed2d31fc8/docs/chapters/girth.en.md}{Chapter and associated notes}.
 \bibitem{fang} R. Fangtang, \emph{Power-of-Two Cycles and Even-Cycle Intervals in Graphs of Minimum Degree Three and Large Girth}, \href{https://hexagonmath.org/pdf/2612.07229v1}{Hexagon 2612.07229v1}, 2026.
-\bibitem{code} B. M\'arquez Rivera, \emph{Erd\H{o}s 64}, \href{https://github.com/bmr3/Erdos64/tree/bc1abeedc9efcde108784b0957e0b3ee3cf7790d/Girth31}{Girth31 verification package, commit \texttt{bc1abee}}.
+\bibitem{code} B. M\'arquez Rivera, \emph{Erd\H{o}s 64}, \href{https://github.com/bmr3/Erdos64/tree/748daed06f6c304668120b17c23439947f834501/Girth31}{Girth31 verification package, commit \texttt{748daed}}.
 \end{thebibliography}
 \end{document}

@@ -9,7 +9,7 @@ trap 'rm -rf -- "$temp"' EXIT
 cp "Manuscript/$stem.tex" "$temp/"
 cd "$temp"
 export TZ=UTC
-export SOURCE_DATE_EPOCH=1798416000
+export SOURCE_DATE_EPOCH=1798675200
 # A minimal Debian image may have the packages but no generated format or maps.
 # Generate both from the installed TeX files locally, without changing TeX Live.
 dist=/usr/share/texlive/texmf-dist
@@ -32,4 +32,19 @@ fi
 test -s "$stem.pdf"
 cp "$stem.pdf" "$out/"
 grep 'Output written on' typeset.log
-echo "PASS paper"
+# The submission archive contains just the self-contained TeX source.
+python3 - "$stem.tex" "$out/$stem-arXiv.zip" <<'PYZIP'
+from pathlib import Path
+from time import gmtime
+from zipfile import ZipFile, ZipInfo, ZIP_STORED
+import os
+import sys
+
+src, target = map(Path, sys.argv[1:])
+entry = ZipInfo(src.name, gmtime(int(os.environ["SOURCE_DATE_EPOCH"]))[:6])
+entry.create_system = 3
+entry.external_attr = 0o100644 << 16
+with ZipFile(target, "w", compression=ZIP_STORED) as archive:
+    archive.writestr(entry, src.read_bytes())
+PYZIP
+echo "PASS paper and arXiv source"

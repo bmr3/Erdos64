@@ -1,14 +1,14 @@
 # Erdős #64 · Power-of-two cycles at girth 31
 
-**Bruno Márquez Rivera** · Research update, 28 December 2026 · AI-assisted partial result for review
+**Bruno Márquez Rivera** · Revised 31 December 2026 · **VERIFIED as a partial result** by Erdős Problem a Day
 
-[Paper](Manuscript/Girth31.pdf) · [LaTeX](Manuscript/Girth31.tex) · [Lean statements](Girth31/Main31.lean) · [Reproduction guide](Girth31/README.md) · [Kernel log](Girth31/replay.log) · [GitHub Actions](https://github.com/bmr3/Erdos64/actions/runs/52425228943) · [Submission draft](ShortCycles/SUBMISSION.md) · [FourPorts](FourPorts-guide.md)
+[Paper](Manuscript/Girth31.pdf) · [arXiv source ZIP](Manuscript/Girth31-arXiv.zip) · [LaTeX](Manuscript/Girth31.tex) · [Lean statements](Girth31/Main31.lean) · [Reproduction guide](Girth31/README.md) · [Kernel log](Girth31/replay.log) · [GitHub Actions](https://github.com/bmr3/Erdos64/actions/runs/52426234197) · [External verification](#external-verification) · [FourPorts](FourPorts-guide.md)
 
 The [Erdős–Gyárfás conjecture](https://www.erdosproblems.com/64) asks whether every finite nonempty simple graph of minimum degree at least three has a simple cycle of length $2^e$ for some integer $e\ge2$. **The unrestricted problem remains open.**
 
 ## Theorem and packing corollaries
 
-Let $b=1+\lfloor\log_2 n\rfloor$. Let $q$ be the least power of two at least $20480b$. The [proof](ShortCycles/Window/Proof.md) and [Lean formalization](Girth31/Main31.lean) give the following result for finite nonempty simple graphs.
+Write $b=1+\lfloor\log_2 n\rfloor$ and let $q$ be the least power of two at least $20480b$. The [proof](ShortCycles/Window/Proof.md) and [Lean formalization](Girth31/Main31.lean) give the following result for finite nonempty simple graphs.
 
 > Every $n$-vertex graph of minimum degree at least three and girth at least **31** has a power-of-two cycle of length **less than $40960b$**. The same conclusion holds at girth at least 29 if there is no 30-cycle.
 
@@ -22,9 +22,32 @@ The proof allows some vertices of degree below three. It suffices that $\sum_v\m
 
 In cubic graphs these packings are vertex-disjoint. The constants are explicit and conservative. For small graphs a positive lower bound below one guarantees only one cycle.
 
+## Ma and the degree deficit
+
+After Corollary 7.1 in [Section 7 of his preprint](https://arxiv.org/html/2612.42014v1#S7), Fuhong Ma asks whether some absolute constants $g_{\ast}$ and $\varepsilon>0$ suffice to force a power-of-two cycle under the two hypotheses
+
+$$
+g(G)\ge g_{\ast} \qquad\text{and}\qquad D(G)=\sum_v\max(0,3-d_v)\le \varepsilon n.
+$$
+
+**Theorem 1 gives $(g_{\ast},\varepsilon)=(31,1/3000)$.** At girth 31 or higher there is no 30-cycle, so the result follows directly from [the Lean theorem](Girth31/Main31.lean). The earlier girth-53 theorem of Van Outryve and Evin also answers the question, with $(53,1/1000)$. Girth31 reduces the sufficient girth and the upper bound on the length, while allowing less total deficit.
+
+[Ma’s Theorem 1.2](https://arxiv.org/abs/2612.42014v1) gives every even length in $[t^9,t^{10}]$ for some $3g/10\le t\le\log n$ at sufficiently large girth $g$ and minimum degree at least three. That implies a power-of-two length below $2(\log n)^9$, with natural logarithms. Our bound is logarithmic in $n$ at an explicit girth threshold. We do not prove the interval conclusion.
+
+## When the length bound matters
+
+Write $B(n)=40960b$. The inequalities $q<B(n)\le2q$ make $q$ the largest power of two strictly below $B(n)$. Two different comparisons matter.
+
+| Graph order | What changes |
+| --- | --- |
+| $819{,}200$ | $B(n)$ equals $n$. For $n<819{,}200$ we have $B(n)>n$. For $n>819{,}200$ we have $B(n)<n$. |
+| $1{,}048{,}576=2^{20}$ | The bound first excludes a power of two that the graph order alone allows. Here $B(n)=860{,}160$ and $q=524{,}288$. |
+
+For $n<2^{20}$ every power of two at most $n$ already lies below $B(n)$. In this range **Theorem 1 guarantees existence**. Indeed, $2^{b-1}$ is the largest power of two at most $n$, and $2^{b-1}/b$ is nondecreasing. For $b\le19$ we have $n<2^b<40960b$. At $b=20$ we have $2^{19}<40960b<2^{20}$, and for $b\ge21$ we have $2^{b-1}>40960b$.
+
 ## What changes relative to earlier work
 
-The closest comparison is [Sophie Van Outryve and Evin, *Packing power-of-two cycles in graphs of girth at least 53*](https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth), 16 December 2026. Their propagation argument is an essential input. This comparison uses the bounds stated in their Theorems 1–2 and Corollary 3 and the corresponding statements in this repository.
+The propagation argument comes from [Sophie Van Outryve and Evin, *Packing power-of-two cycles in graphs of girth at least 53*](https://github.com/Neverbornex/erdos64-cycle-lengths/tree/ac503569af883b49de8f28cb9f7a6839b3316286/high-girth), 16 December 2026. This comparison uses the bounds stated in their Theorems 1–2 and Corollary 3 and the corresponding statements in this repository.
 
 | Quantity | Their result | Girth31 |
 | --- | ---: | ---: |
@@ -52,6 +75,12 @@ The [Prixkuri / Nostos project, §4.5](https://github.com/Prixkuri/Erdos-64/blob
 
 This is a proposed research target. It is outside the scope of the Lean theorem. A counterexample to this target could still have a longer power-of-two cycle. The [packing and random-walk estimates](ShortCycles/Deficit/Proof.md) give ways to locate short cycles. They leave open how to connect such cycles into a simple route of the required length.
 
+## External verification
+
+**Erdős Problem a Day returned VERIFIED for submission `t2dm4h` as a partial result on [Problem 64](https://erdosproblemaday.com/problem/64).** The reviewers reported to the author that they rebuilt the proof from source and restated the girth-31 theorem, the girth-29 version and the packing statements in their own Mathlib file. A fresh kernel replay used only the three standard axioms. Their separate checker reproduced the counts and ceilings in Appendix A.
+
+The [submission revision](https://github.com/bmr3/Erdos64/tree/748daed06f6c304668120b17c23439947f834501) preserves the proof and the original paper. This revision updates the exposition and leaves the Lean sources unchanged. The verdict covers the partial mathematical result. No human peer review is claimed.
+
 ## Reproduce Girth31
 
 Use a fresh Linux x86-64 checkout with the [prerequisites](Girth31/README.md#clean-build). The script selects Lean 4.28.0 and the pinned Mathlib revision. It can install a project-local toolchain on a machine without Lean.
@@ -67,7 +96,7 @@ The [proof revision](https://github.com/bmr3/Erdos64/tree/bc1abeedc9efcde108784b
 
 Start with `Girth31.main` and `Girth31.theorem1` in [Main31.lean](Girth31/Main31.lean). They use Mathlib's minimum degree, extended girth and simple cycles. The theorem `Girth31.literal` gives an explicit adjacency-matrix version. The [audit guide](Girth31/README.md) maps the paper to the proof and records the checks and their limits.
 
-Run `bash Manuscript/build.sh` to typeset the paper with pdfLaTeX. The optional [ShortCycles checks](ShortCycles/README.md) cover earlier calculations and selected lemmas.
+Run `bash Manuscript/build.sh` to typeset the paper with pdfLaTeX and create the source ZIP using Python 3. Both outputs go to `build/paper/`. The ZIP contains only the standalone TeX file, including the bibliography. The optional [ShortCycles checks](ShortCycles/README.md) cover earlier calculations and selected lemmas.
 
 ## Earlier work
 
@@ -75,4 +104,4 @@ Run `bash Manuscript/build.sh` to typeset the paper with pdfLaTeX. The optional 
 
 ## Attribution and status
 
-Bruno Márquez Rivera directed the investigation. OpenAI assistants generated mathematical arguments, code, checks and exposition. Codex (GPT-6) developed the logarithmic extension, formalized the graph theorem and packings, and ran the checks. This repository credits the imported work separately. The new results await independent review. No external verdict or human peer review is claimed here.
+Bruno Márquez Rivera directed the investigation. OpenAI assistants generated mathematical arguments, code, checks and exposition. Codex (GPT-6) developed the logarithmic extension, formalized the graph theorem and packings, and ran the checks. This repository credits the imported work separately.
